@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="900" viewBox="0 0 640 900" role="img" aria-labelledby="title desc">
+<title id="title">Khu rừng giữ những cái tên</title><desc id="desc">Bìa truyện mẫu do Webebook tự thiết kế.</desc>
+<rect width="640" height="900" rx="8" fill="#254d40"/>
+<rect x="14" width="4" height="900" fill="#fff" opacity=".12"/>
+<rect x="35" y="35" width="570" height="830" rx="2" fill="none" stroke="#d8cd8e" opacity=".35"/>
+<g fill="#d8cd8e" font-family="Arial, sans-serif"><text x="54" y="83" font-size="15" letter-spacing="4">WEBEBOOK ORIGINALS</text></g>
+<g fill="#fff7e8" font-family="Georgia, 'Times New Roman', serif"><text x="54" y="171" font-size="45" font-weight="600">KHU RỪNG GIỮ</text><text x="54" y="234" font-size="45" font-weight="600">NHỮNG CÁI TÊN</text></g>
+<path d="M320 674V408m0 170q-150-5-160-124 142 0 160 124Zm0-65q138-5 145-115-130 0-145 115Zm0 135q140 5 157-98-140-13-157 98Z" fill="#d8cd8e" opacity=".7"/><path d="M320 675V421m0 159-120-95m120 26 108-88m-108 224 120-69" fill="none" stroke="#fff" stroke-width="2" opacity=".4"/><circle cx="191" cy="389" r="9" fill="#d8cd8e" opacity=".5"/>
+<path d="M54 748h532" stroke="#d8cd8e" opacity=".45"/>
+<g font-family="Arial, sans-serif" fill="#d8cd8e"><text x="54" y="788" font-size="20">Kỳ ảo</text><text x="54" y="826" font-size="13" letter-spacing="1.2">BỘ SƯU TẬP MẪU · WEBEBOOK STUDIO</text></g></svg>

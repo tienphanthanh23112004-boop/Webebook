@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="900" viewBox="0 0 640 900" role="img" aria-labelledby="title desc">
+<title id="title">Người giữ mùa mưa</title><desc id="desc">Bìa truyện mẫu do Webebook tự thiết kế.</desc>
+<rect width="640" height="900" rx="8" fill="#365463"/>
+<rect x="14" width="4" height="900" fill="#fff" opacity=".12"/>
+<rect x="35" y="35" width="570" height="830" rx="2" fill="none" stroke="#c5dec9" opacity=".35"/>
+<g fill="#c5dec9" font-family="Arial, sans-serif"><text x="54" y="83" font-size="15" letter-spacing="4">WEBEBOOK ORIGINALS</text></g>
+<g fill="#fff7e8" font-family="Georgia, 'Times New Roman', serif"><text x="54" y="171" font-size="45" font-weight="600">NGƯỜI GIỮ</text><text x="54" y="234" font-size="45" font-weight="600">MÙA MƯA</text></g>
+<path d="M170 442a70 70 0 0 1 120-52 92 92 0 0 1 171 38 49 49 0 0 1-6 98H180a43 43 0 0 1-10-84" fill="#c5dec9" opacity=".7"/><g stroke="#c5dec9" stroke-width="6" stroke-linecap="round"><path d="m201 571-19 42m91-42-19 42m91-42-19 42m91-42-19 42m-126 23-13 29m102-29-13 29"/></g>
+<path d="M54 748h532" stroke="#c5dec9" opacity=".45"/>
+<g font-family="Arial, sans-serif" fill="#c5dec9"><text x="54" y="788" font-size="20">Kỳ ảo</text><text x="54" y="826" font-size="13" letter-spacing="1.2">BỘ SƯU TẬP MẪU · WEBEBOOK STUDIO</text></g></svg>

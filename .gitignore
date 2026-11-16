@@ -1,0 +1,40 @@
+# Local IDE state and dependency/build output
+**/.vs/
+**/.vscode/
+**/bin/
+**/obj/
+**/node_modules/
+**/packages/
+*.user
+*.suo
+*.log
+**/iisexpress-out.txt
+**/iisexpress-err.txt
+
+# Local credentials: copy Web.config.example and configure it on each machine
+/Webebook/Webebook/Web.config
+*.local.config
+.env
+.env.*
+!.env.example
+
+# Database files, user uploads and original paid content are not source code
+*.mdf
+*.ldf
+*.bak
+/Webebook/Webebook/BookContent/
+/Webebook/Webebook/Uploads/
+
+# Task-owned browser profiles, document workspaces and isolated test applications
+/.preview-edge/
+/.report-edit/
+/.security-tests/
+*.docx
+*.pdf
+~$*
+/data/library-seed-result.json
+/tests/reading-security-results.json
+
+# Logs from local script runs
+*.tmp
+*.cache

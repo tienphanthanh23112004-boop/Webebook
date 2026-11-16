@@ -1,0 +1,593 @@
+:root {
+    color-scheme: light;
+    --ebook-ink: #1f3438;
+    --ebook-muted: #647477;
+    --ebook-paper: #f6f7f4;
+    --ebook-surface: #ffffff;
+    --ebook-line: #e3e9e5;
+    --ebook-green: #176b5b;
+    --ebook-green-dark: #125649;
+    --ebook-copper: #bd7950;
+    --ebook-shadow: 0 12px 32px rgba(31, 52, 56, 0.08);
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body.storefront-shell,
+body.member-shell,
+body.admin-shell {
+    min-height: 100%;
+    background: var(--ebook-paper) !important;
+    color: var(--ebook-ink);
+    font-family: "Segoe UI", Arial, sans-serif;
+    line-height: 1.55;
+}
+
+body.storefront-shell *,
+body.member-shell *,
+body.admin-shell * {
+    box-sizing: border-box;
+}
+
+body.storefront-shell a,
+body.member-shell a,
+body.admin-shell a {
+    transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+body.storefront-shell > form > .flex > header.bg-gradient-to-r,
+body.member-shell > form > .flex > header.bg-gradient-to-r {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(255, 255, 255, 0.96) !important;
+    color: var(--ebook-ink) !important;
+    border-bottom: 1px solid var(--ebook-line);
+    box-shadow: 0 4px 20px rgba(31, 52, 56, 0.06) !important;
+    backdrop-filter: blur(14px);
+}
+
+body.storefront-shell > form > .flex > header > div:first-child,
+body.member-shell > form > .flex > header > div:first-child {
+    width: min(100% - 40px, 1440px);
+    min-height: 76px;
+    padding: 12px 0;
+    gap: 20px;
+}
+
+body.storefront-shell #hlLogo,
+body.member-shell #hlLogoUser {
+    flex: 0 0 auto;
+    color: var(--ebook-ink) !important;
+    font-size: 1.35rem;
+    letter-spacing: -0.045em;
+}
+
+body.storefront-shell #hlLogo i,
+body.member-shell #hlLogoUser i {
+    color: var(--ebook-green);
+}
+
+body.storefront-shell header nav a,
+body.member-shell header nav a {
+    color: var(--ebook-ink) !important;
+    font-weight: 600;
+}
+
+body.storefront-shell header nav a:hover,
+body.member-shell header nav a:hover {
+    color: var(--ebook-green) !important;
+}
+
+body.storefront-shell header input[type="text"],
+body.member-shell header input[type="text"] {
+    min-height: 44px;
+    border: 1px solid var(--ebook-line) !important;
+    border-radius: 12px !important;
+    background: #f7f9f7 !important;
+    box-shadow: none !important;
+}
+
+body.storefront-shell header input[type="submit"],
+body.member-shell header input[type="submit"] {
+    min-height: 44px;
+    margin-left: 8px;
+    padding: 0 20px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--ebook-green) !important;
+    color: #fff !important;
+    font-weight: 700;
+}
+
+body.storefront-shell header input[type="submit"]:hover,
+body.member-shell header input[type="submit"]:hover {
+    background: var(--ebook-green-dark) !important;
+}
+
+body.storefront-shell header nav a[class*="bg-white"],
+body.member-shell header nav a[class*="bg-white"] {
+    background: #eef5f1 !important;
+    color: var(--ebook-green) !important;
+    border-radius: 12px;
+}
+
+body.storefront-shell header nav a[class*="bg-purple"],
+body.member-shell header nav a[class*="bg-purple"] {
+    background: var(--ebook-green) !important;
+    color: #fff !important;
+    border-radius: 12px;
+}
+
+body.storefront-shell #mobile-menu,
+body.member-shell #user-mobile-menu {
+    padding: 12px max(20px, calc((100% - 1440px) / 2));
+    border-top: 1px solid var(--ebook-line);
+    background: #fff;
+    color: var(--ebook-ink);
+}
+
+body.storefront-shell #mobile-menu a,
+body.member-shell #user-mobile-menu a {
+    color: var(--ebook-ink) !important;
+}
+
+body.storefront-shell main,
+body.member-shell main {
+    width: min(100% - 40px, 1280px);
+    max-width: 1280px;
+    padding: 40px 0 64px;
+}
+
+body.storefront-shell main > div,
+body.member-shell main > div {
+    padding-right: 0;
+    padding-left: 0;
+}
+
+body.storefront-shell main > .bg-gradient-to-r,
+body.storefront-shell main > div > .bg-gradient-to-r {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(36px, 7vw, 76px) clamp(24px, 6vw, 72px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 28px !important;
+    background:
+        radial-gradient(circle at 85% 18%, rgba(201, 156, 105, 0.26), transparent 29%),
+        linear-gradient(125deg, #173b3c, #1d6659) !important;
+    box-shadow: 0 20px 50px rgba(23, 59, 60, 0.18) !important;
+    text-align: left;
+}
+
+body.storefront-shell main > .bg-gradient-to-r h1,
+body.storefront-shell main > div > .bg-gradient-to-r h1 {
+    max-width: 760px;
+    color: #fff !important;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    line-height: 1.08;
+    letter-spacing: -0.055em;
+}
+
+body.storefront-shell main > .bg-gradient-to-r p,
+body.storefront-shell main > div > .bg-gradient-to-r p {
+    max-width: 640px;
+    color: rgba(255, 255, 255, 0.78) !important;
+}
+
+body.storefront-shell main > .bg-gradient-to-r a,
+body.storefront-shell main > div > .bg-gradient-to-r a {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 12px !important;
+    background: #e6bd91 !important;
+    color: #283a37 !important;
+    box-shadow: none !important;
+}
+
+body.storefront-shell main h1,
+body.member-shell main h1,
+body.admin-shell main h1 {
+    color: var(--ebook-ink);
+    letter-spacing: -0.035em;
+}
+
+body.storefront-shell main h2,
+body.member-shell main h2,
+body.admin-shell main h2 {
+    color: var(--ebook-ink);
+    letter-spacing: -0.025em;
+}
+
+body.storefront-shell main [class*="text-purple-"],
+body.member-shell main [class*="text-purple-"],
+body.admin-shell main [class*="text-purple-"] {
+    color: var(--ebook-green) !important;
+}
+
+body.storefront-shell main a[class*="px-"][class*="bg-blue-"],
+body.storefront-shell main a[class*="px-"][class*="bg-purple-"],
+body.storefront-shell main a[class*="px-"][class*="bg-indigo-"],
+body.member-shell main a[class*="px-"][class*="bg-blue-"],
+body.member-shell main a[class*="px-"][class*="bg-purple-"],
+body.member-shell main a[class*="px-"][class*="bg-indigo-"],
+body.admin-shell main a[class*="px-"][class*="bg-blue-"],
+body.admin-shell main a[class*="px-"][class*="bg-purple-"],
+body.admin-shell main a[class*="px-"][class*="bg-indigo-"] {
+    border-color: transparent;
+    background: var(--ebook-green) !important;
+    color: #fff !important;
+}
+
+body.storefront-shell .book-card-item,
+body.member-shell .book-card-item {
+    overflow: hidden;
+    border: 1px solid var(--ebook-line) !important;
+    border-radius: 16px !important;
+    background: var(--ebook-surface) !important;
+    box-shadow: 0 5px 18px rgba(31, 52, 56, 0.05) !important;
+}
+
+body.storefront-shell .book-card-item:hover,
+body.member-shell .book-card-item:hover {
+    border-color: #c5d9cf !important;
+    box-shadow: var(--ebook-shadow) !important;
+    transform: translateY(-4px);
+}
+
+body.storefront-shell .book-cover-img,
+body.member-shell .book-cover-img {
+    background: #edf1ed;
+    object-fit: cover;
+}
+
+body.storefront-shell main .bg-white,
+body.member-shell main .bg-white,
+body.admin-shell main .bg-white {
+    border-color: var(--ebook-line);
+}
+
+body.storefront-shell main .rounded-lg,
+body.member-shell main .rounded-lg,
+body.admin-shell main .rounded-lg {
+    border-radius: 16px !important;
+}
+
+body.storefront-shell main .shadow,
+body.storefront-shell main .shadow-md,
+body.storefront-shell main .shadow-lg,
+body.member-shell main .shadow,
+body.member-shell main .shadow-md,
+body.member-shell main .shadow-lg,
+body.admin-shell main .shadow,
+body.admin-shell main .shadow-md,
+body.admin-shell main .shadow-lg {
+    box-shadow: 0 8px 24px rgba(31, 52, 56, 0.07) !important;
+}
+
+body.storefront-shell main input[type="text"],
+body.storefront-shell main input[type="email"],
+body.storefront-shell main input[type="password"],
+body.storefront-shell main input[type="number"],
+body.storefront-shell main input[type="tel"],
+body.storefront-shell main input[type="date"],
+body.storefront-shell main select,
+body.storefront-shell main textarea,
+body.member-shell main input[type="text"],
+body.member-shell main input[type="email"],
+body.member-shell main input[type="password"],
+body.member-shell main input[type="number"],
+body.member-shell main input[type="tel"],
+body.member-shell main input[type="date"],
+body.member-shell main select,
+body.member-shell main textarea,
+body.admin-shell main input[type="text"],
+body.admin-shell main input[type="email"],
+body.admin-shell main input[type="password"],
+body.admin-shell main input[type="number"],
+body.admin-shell main input[type="tel"],
+body.admin-shell main input[type="date"],
+body.admin-shell main select,
+body.admin-shell main textarea {
+    max-width: 100%;
+    min-height: 42px;
+    padding: 9px 12px;
+    border: 1px solid #d8e1dc !important;
+    border-radius: 10px !important;
+    background: #fff !important;
+    color: var(--ebook-ink) !important;
+    box-shadow: none !important;
+    outline: none;
+}
+
+body.storefront-shell main input:focus,
+body.storefront-shell main select:focus,
+body.storefront-shell main textarea:focus,
+body.member-shell main input:focus,
+body.member-shell main select:focus,
+body.member-shell main textarea:focus,
+body.admin-shell main input:focus,
+body.admin-shell main select:focus,
+body.admin-shell main textarea:focus {
+    border-color: #6aa58e !important;
+    box-shadow: 0 0 0 3px rgba(23, 107, 91, 0.12) !important;
+}
+
+body.storefront-shell main input[type="submit"],
+body.storefront-shell main button,
+body.member-shell main input[type="submit"],
+body.member-shell main button,
+body.admin-shell main input[type="submit"],
+body.admin-shell main button {
+    min-height: 40px;
+    border-radius: 10px;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+body.storefront-shell main input[type="submit"][class*="bg-"],
+body.member-shell main input[type="submit"][class*="bg-"],
+body.admin-shell main input[type="submit"][class*="bg-"] {
+    border-color: transparent;
+}
+
+body.storefront-shell main table,
+body.member-shell main table,
+body.admin-shell main table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    overflow: hidden;
+    border: 1px solid var(--ebook-line);
+    border-radius: 14px;
+    background: #fff;
+}
+
+body.storefront-shell main th,
+body.member-shell main th,
+body.admin-shell main th {
+    padding: 13px 16px;
+    background: #f0f5f1;
+    color: #3b5550;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.045em;
+    text-align: left;
+    text-transform: uppercase;
+}
+
+body.storefront-shell main td,
+body.member-shell main td,
+body.admin-shell main td {
+    padding: 13px 16px;
+    border-top: 1px solid #edf0ed;
+    vertical-align: middle;
+}
+
+body.storefront-shell main tr:hover td,
+body.member-shell main tr:hover td,
+body.admin-shell main tr:hover td {
+    background: #fafcf9;
+}
+
+body.storefront-shell footer,
+body.member-shell footer {
+    background: #183536 !important;
+    color: #d4e0db !important;
+}
+
+body.storefront-shell footer a,
+body.member-shell footer a {
+    color: #f1c99f !important;
+}
+
+body.admin-shell > form > .flex.flex-grow {
+    min-height: calc(100vh - 68px);
+}
+
+body.admin-shell aside {
+    width: 268px;
+    flex: 0 0 268px;
+    padding: 26px 18px !important;
+    border: 0 !important;
+    background: #183536 !important;
+    box-shadow: 8px 0 28px rgba(31, 52, 56, 0.08) !important;
+}
+
+body.admin-shell aside > a:first-child {
+    padding: 8px 10px !important;
+    color: #fff !important;
+    font-size: 1.15rem !important;
+    line-height: 1.35;
+}
+
+body.admin-shell aside > a:first-child i {
+    color: #e6bd91 !important;
+}
+
+body.admin-shell .sidebar-link {
+    min-height: 44px;
+    padding: 10px 13px !important;
+    border-radius: 10px !important;
+    color: #d3e0da !important;
+    font-size: 0.9rem;
+}
+
+body.admin-shell .sidebar-link i {
+    color: #94b3a6 !important;
+}
+
+body.admin-shell .sidebar-link:hover,
+body.admin-shell .sidebar-link-active,
+body.admin-shell .sidebar-link-active:hover {
+    background: rgba(255, 255, 255, 0.12) !important;
+    color: #fff !important;
+    box-shadow: inset 3px 0 #e6bd91 !important;
+}
+
+body.admin-shell aside a[id$="btnLogout"] {
+    border-radius: 10px !important;
+}
+
+body.admin-shell > form > .flex.flex-grow > div.flex-1 > header {
+    min-height: 72px;
+    padding: 16px 30px !important;
+    border-color: var(--ebook-line) !important;
+    background: rgba(255, 255, 255, 0.92) !important;
+    box-shadow: 0 3px 16px rgba(31, 52, 56, 0.04) !important;
+}
+
+body.admin-shell > form > .flex.flex-grow > div.flex-1 > header h1 {
+    color: var(--ebook-ink) !important;
+    font-size: 1.12rem;
+    font-weight: 700;
+}
+
+body.admin-shell main {
+    padding: 30px !important;
+    background: var(--ebook-paper) !important;
+}
+
+body.admin-shell main > div {
+    max-width: 1440px;
+}
+
+body.admin-shell > form > footer {
+    background: #183536 !important;
+    color: #b9cbc2 !important;
+}
+
+@media (max-width: 900px) {
+    body.storefront-shell > form > .flex > header > div:first-child,
+    body.member-shell > form > .flex > header > div:first-child {
+        width: calc(100% - 32px);
+        gap: 12px;
+    }
+
+    body.storefront-shell main,
+    body.member-shell main {
+        width: calc(100% - 32px);
+        padding-top: 28px;
+    }
+
+    body.admin-shell > form > .flex.flex-grow {
+        flex-direction: column;
+    }
+
+    body.admin-shell aside {
+        width: 100%;
+        flex: 0 0 auto;
+        padding: 14px 16px !important;
+    }
+
+    body.admin-shell aside > a:first-child {
+        margin-bottom: 10px;
+    }
+
+    body.admin-shell aside nav {
+        display: flex;
+        flex: 0 0 auto;
+        gap: 6px;
+        margin-top: 8px;
+        overflow-x: auto;
+        padding: 0 0 6px;
+    }
+
+    body.admin-shell .sidebar-link {
+        flex: 0 0 auto;
+        white-space: nowrap;
+    }
+
+    body.admin-shell aside > div:last-child {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-top: 10px;
+        padding-top: 10px;
+    }
+
+    body.admin-shell aside > div:last-child > span {
+        flex: 1;
+        margin: 0;
+    }
+
+    body.admin-shell aside a[id$="btnLogout"] {
+        width: auto !important;
+        flex: 0 0 auto;
+    }
+
+    body.admin-shell > form > .flex.flex-grow > div.flex-1 > header {
+        min-height: 60px;
+        padding: 12px 18px !important;
+    }
+
+    body.admin-shell main {
+        padding: 20px 16px !important;
+    }
+}
+
+@media (max-width: 600px) {
+    body.storefront-shell > form > .flex > header > div:first-child,
+    body.member-shell > form > .flex > header > div:first-child {
+        min-height: 64px;
+    }
+
+    body.storefront-shell #hlLogo,
+    body.member-shell #hlLogoUser {
+        font-size: 1.15rem;
+    }
+
+    body.storefront-shell main,
+    body.member-shell main {
+        width: calc(100% - 28px);
+        padding-top: 22px;
+        padding-bottom: 40px;
+    }
+
+    body.storefront-shell main > .bg-gradient-to-r,
+    body.storefront-shell main > div > .bg-gradient-to-r {
+        border-radius: 20px !important;
+        text-align: left;
+    }
+
+    body.storefront-shell main > .grid,
+    body.member-shell main > .grid {
+        gap: 12px;
+    }
+
+    body.storefront-shell main table,
+    body.member-shell main table,
+    body.admin-shell main table {
+        display: block;
+        overflow-x: auto;
+        white-space: nowrap;
+    }
+
+    body.storefront-shell main th,
+    body.storefront-shell main td,
+    body.member-shell main th,
+    body.member-shell main td,
+    body.admin-shell main th,
+    body.admin-shell main td {
+        padding: 10px 12px;
+    }
+
+    body.admin-shell aside {
+        padding: 12px !important;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    body.storefront-shell *,
+    body.member-shell *,
+    body.admin-shell * {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
+}

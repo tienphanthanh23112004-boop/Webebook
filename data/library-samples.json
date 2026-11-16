@@ -1,0 +1,137 @@
+{
+  "collection": "Webebook Originals — Bộ sưu tập mẫu",
+  "author": "Webebook Studio",
+  "type": "Truyện Chữ",
+  "status": "Hoàn thành",
+  "note": "Hai chương ngắn tự soạn, dùng minh họa trải nghiệm thư viện và đọc trực tuyến.",
+  "books": [
+    {
+      "slug": "ben-kia-deo-gio", "title": "Bên kia đèo gió", "coverLines": ["BÊN KIA", "ĐÈO GIÓ"], "genre": "Phiêu lưu", "price": 29000, "color": "#254e55", "accent": "#e7bf7b", "art": "mountain",
+      "description": "Một người đưa thư trẻ vượt con đèo bị lãng quên, mang theo lá thư cuối cùng dành cho một ngôi làng không còn trên bản đồ.",
+      "chapters": [
+        {"title": "Lối mòn trong sương", "text": "Lâm nhận chiếc túi thư vào buổi sáng trạm bưu điện đóng cửa. Trong túi chỉ còn một phong bì đề tên bà An ở thung lũng phía bên kia đèo. Người trưởng trạm bảo con đường ấy đã mất sau trận lở đất.\n\nLâm vẫn lên đường. Đến chỗ cây cầu gãy, cậu nhìn thấy những dải vải xanh buộc trên cành thông. Chúng dẫn tới một lối mòn nhỏ, đủ cho một người đi bộ. Trên tảng đá đầu đường có dòng chữ: Nếu mang tin tốt, xin đừng quay về."},
+        {"title": "Người chờ bên cửa", "text": "Ngôi làng chỉ còn ba mái nhà có khói. Bà An đang ngồi vá áo bên cửa, như thể biết hôm nay sẽ có khách. Bà đọc lá thư thật chậm rồi mời Lâm một bát canh nóng.\n\nĐó là thư của người con đã trở về nước, hẹn đón bà xuống thị trấn vào mùa xuân. Bà không cần rời đi ngay, nhưng lần đầu tiên sau nhiều năm, bà mở cả hai cánh cửa. Khi Lâm trở lại đèo, cậu buộc thêm một dải vải xanh. Con đường chưa mất; nó chỉ cần có người tiếp tục đi."}
+      ]
+    },
+    {
+      "slug": "ngon-hai-dang-cuoi-vinh", "title": "Ngọn hải đăng cuối vịnh", "coverLines": ["NGỌN HẢI ĐĂNG", "CUỐI VỊNH"], "genre": "Phiêu lưu", "price": 32000, "color": "#203b61", "accent": "#f1cc83", "art": "sea",
+      "description": "Trong đêm bão, hai chị em tìm đường thắp lại ngọn hải đăng cũ để dẫn chiếc thuyền cuối cùng trở về.",
+      "chapters": [
+        {"title": "Ánh đèn vừa tắt", "text": "Đèn hải đăng tắt lúc chiếc thuyền của ba còn ở ngoài cửa vịnh. Mai nghe tiếng bộ đàm rè đi rồi im hẳn. Điện toàn đảo đã mất, còn người giữ đèn đang mắc kẹt ở đất liền.\n\nMai gọi em trai, lấy chiếc đèn pin và cuốn sổ sửa máy của ông nội. Hai chị em men theo bậc đá ướt. Trong phòng máy, một sợi dây curoa đã đứt. Giữa tiếng gió, Mai nhớ đến chiếc xe đạp cũ dựng dưới chân tháp."},
+        {"title": "Đường sáng về nhà", "text": "Chiếc dây xe đạp không vừa. Mai cắt nó, nối lại theo hình vẽ trong sổ, còn em giữ đèn pin bằng cả hai tay. Động cơ quay được một vòng rồi dừng. Hai chị em thử lại, chậm hơn.\n\nKhi luồng sáng quét ngang mặt biển, một chấm đỏ đáp lại từ ngoài xa. Thuyền của ba tìm thấy lối vào giữa hai bãi đá. Sáng hôm sau, dân đảo lên thay bộ máy mới. Ông nội bảo ngọn hải đăng đã sáng nhờ nhiên liệu quý nhất: có người không bỏ cuộc giữa đêm."}
+      ]
+    },
+    {
+      "slug": "buc-thu-khong-nguoi-gui", "title": "Bức thư không người gửi", "coverLines": ["BỨC THƯ", "KHÔNG NGƯỜI GỬI"], "genre": "Trinh thám", "price": 35000, "color": "#463a52", "accent": "#e0bd8c", "art": "moon",
+      "description": "Một lá thư xuất hiện mỗi thứ sáu tại thư viện. Những câu đố trong thư dẫn thủ thư trẻ tới một bí mật rất đỗi đời thường.",
+      "chapters": [
+        {"title": "Dấu mực màu xanh", "text": "Thứ sáu nào Vy cũng tìm thấy một phong bì trên bàn trả sách. Không tem, không tên người gửi, chỉ có một câu đố viết bằng mực xanh. Lá thư thứ tư nhắc tới trang ba mươi hai của cuốn sách đã thất lạc.\n\nVy kiểm tra sổ mượn cũ. Người cuối cùng giữ cuốn sách là một độc giả chưa từng trễ hạn. Nhưng địa chỉ của người ấy lại chính là thư viện. Dưới lớp băng dính trên gáy sổ, cô tìm thấy một thẻ nhân viên từ hai mươi năm trước."},
+        {"title": "Cuốn sách được trả muộn", "text": "Người gửi thư là bác bảo vệ. Bác nhận ra nét chữ của người vợ quá cố trong cuốn sách tìm được khi dọn kho, nhưng không biết nhờ ai đọc những trang ghi chú khó hiểu.\n\nCác câu đố dẫn Vy tới ngăn tủ nhỏ sau phòng thiếu nhi. Trong đó là danh sách sách bà đã mua bằng tiền riêng để tặng trẻ em trong phố. Vy cùng bác sửa lại ngăn tủ, đặt lên dòng chữ Tủ sách thứ sáu. Lá thư cuối cùng không còn câu đố, chỉ có hai chữ cảm ơn."}
+      ]
+    },
+    {
+      "slug": "tiem-dong-ho-luc-nua-dem", "title": "Tiệm đồng hồ lúc nửa đêm", "coverLines": ["TIỆM ĐỒNG HỒ", "LÚC NỬA ĐÊM"], "genre": "Trinh thám", "price": 39000, "color": "#243d47", "accent": "#d9b270", "art": "moon",
+      "description": "Tất cả đồng hồ trong một cửa tiệm cùng dừng ở một thời điểm. Một cô thợ học việc lần theo dấu vết của chiếc bánh răng bị giấu.",
+      "chapters": [
+        {"title": "Mười hai giờ kém một", "text": "Sáng thứ hai, cả tiệm đồng hồ đều chỉ mười hai giờ kém một phút. Chỉ chiếc đồng hồ bỏ túi trong ngăn kéo vẫn chạy. Chủ tiệm nói không ai vào đây đêm qua, nhưng dưới sàn có một vệt bụi đồng mới.\n\nCô thợ học việc tên Tú không tìm kẻ trộm trước. Cô tháo chiếc đồng hồ còn chạy và thấy một mẩu giấy cuộn quanh dây cót: Đừng để họ vứt chiếc tủ phía sau. Ngoài sân, xe thu gom đồ cũ vừa nổ máy."},
+        {"title": "Bánh răng còn thiếu", "text": "Tú giữ chiếc tủ lại. Mặt lưng rỗng của nó chứa bản thiết kế những chiếc đồng hồ do chính người chủ tiệm chế tạo thời trẻ. Người cháu đã dừng đồng hồ để ông chú ý, sau nhiều lần nhắc mà ông không nghe.\n\nKhông có vụ trộm nào, chỉ có một người già đang định bán đi kỷ niệm vì nghĩ chẳng ai cần. Tú xin được học cách làm bánh răng trong bản vẽ. Chiều hôm ấy, từng chiếc đồng hồ chạy lại, lệch nhau vài giây, và tiệm lần đầu có tiếng cười sau nhiều tháng."}
+      ]
+    },
+    {
+      "slug": "chuyen-tau-qua-vanh-dai-sao", "title": "Chuyến tàu qua vành đai sao", "coverLines": ["CHUYẾN TÀU QUA", "VÀNH ĐAI SAO"], "genre": "Khoa học viễn tưởng", "price": 45000, "color": "#212f58", "accent": "#9edbd7", "art": "space",
+      "description": "Một kỹ sư tập sự phải lựa chọn giữa lịch trình hoàn hảo và tín hiệu cầu cứu đến từ một trạm quan sát bị bỏ quên.",
+      "chapters": [
+        {"title": "Tín hiệu ngoài lịch trình", "text": "Tàu Lam Sơn chỉ dừng ở những ga đã được lập trình. Khi đi qua vành đai đá, An nhận một tín hiệu lặp lại: ba nhịp ngắn, một nhịp dài. Máy tính đánh dấu đó là nhiễu từ trạm quan sát đã ngừng hoạt động.\n\nAn nghe lại bằng tai nghe cũ. Sau mỗi chu kỳ có một tiếng gõ lệch nhịp, như ai đó đang lạnh. Cậu gửi yêu cầu đổi hướng. Hệ thống từ chối vì sẽ chậm mười bảy phút. An bước vào khoang lái, mang theo bản ghi âm."},
+        {"title": "Ga không có trên bảng điện", "text": "Thuyền trưởng cho tàu giảm tốc. Trong trạm cũ, họ tìm thấy hai nhà nghiên cứu và một vườn cây đang thiếu oxy. Bộ phát tự động đã hỏng; tín hiệu được gõ bằng tay lên đường truyền bảo trì.\n\nHành khách giúp chuyển từng khay cây lên tàu. Lịch trình bị chậm, nhưng không ai yêu cầu bồi thường. Khi đến ga tiếp theo, bảng điện hiện thêm một điểm dừng mới. An lưu bản ghi tín hiệu vào sổ học việc: đôi khi điều cần sửa không phải cỗ máy, mà là cách con người đọc một ngoại lệ."}
+      ]
+    },
+    {
+      "slug": "thanh-pho-duoi-tang-may", "title": "Thành phố dưới tầng mây", "coverLines": ["THÀNH PHỐ", "DƯỚI TẦNG MÂY"], "genre": "Khoa học viễn tưởng", "price": 49000, "color": "#3b5667", "accent": "#f0cca2", "art": "city",
+      "description": "Trong thành phố sống nhờ máy lọc không khí, một bản đồ cũ hé lộ khu vườn mà hệ thống quản lý đã quên mất.",
+      "chapters": [
+        {"title": "Khoảng xanh trên bản đồ", "text": "Thành phố của Nhi có hai loại thời tiết: quạt chạy và quạt dừng. Mỗi khi bảo trì máy lọc, mọi cửa sổ đều phải đóng. Một hôm, cô tìm thấy tấm bản đồ giấy vẽ một khu vườn dưới tầng ga cũ.\n\nDữ liệu thành phố nói nơi đó chỉ có bê tông. Nhi cùng robot bảo trì đi xuống kiểm tra. Sau cánh cửa gỉ, một cành dây leo luồn ra, xanh hơn bất cứ hình ảnh nào trên màn hình. Cảm biến đo không khí báo một kết quả không có trong tài liệu."},
+        {"title": "Một ô cửa được mở", "text": "Khu vườn tồn tại nhờ nước ngưng từ đường ống và ánh sáng rò qua giếng trời. Nhi không đề nghị tháo bỏ máy lọc. Cô gửi một phương án nhỏ hơn: bảo vệ khu vườn và thử mở một khoảng sân cho cây thật.\n\nThành phố tổ chức buổi trồng cây đầu tiên vào ngày quạt vẫn chạy bình thường. Những đứa trẻ xếp hàng chạm tay vào đất. Khi bản đồ được cập nhật, khoảng xanh mang tên Ga Mùa Mới. Tương lai, Nhi nghĩ, đôi khi bắt đầu bằng việc đừng bỏ quên thứ đang sống ngay dưới chân mình."}
+      ]
+    },
+    {
+      "slug": "khu-rung-giu-nhung-cai-ten", "title": "Khu rừng giữ những cái tên", "coverLines": ["KHU RỪNG GIỮ", "NHỮNG CÁI TÊN"], "genre": "Kỳ ảo", "price": 39000, "color": "#254d40", "accent": "#d8cd8e", "art": "leaves",
+      "description": "Để tìm lại tên người bạn đã biến mất khỏi ký ức cả làng, một cô bé bước vào khu rừng chỉ trả lời những câu hỏi chân thành.",
+      "chapters": [
+        {"title": "Chiếc ghế trống", "text": "Trong lớp luôn có một chiếc ghế không ai nhận. Chỉ Mộc nhớ người bạn từng ngồi đó, dù cô không gọi được tên bạn. Mỗi chiều, chiếc ghế lại nhỏ đi một chút.\n\nMộc mang chiếc khăn bạn để quên tới bìa rừng. Một thân cây hiện ra dòng chữ: Con nhớ người ấy vì điều gì? Cô kể về buổi mưa bạn nhường áo, về hạt đậu hai đứa trồng trong cốc. Con đường mở ra sau mỗi ký ức, không phải sau mỗi lần cô cố đoán một cái tên."},
+        {"title": "Tên gọi trở về", "text": "Ở giữa rừng có một cây đầy lá giấy. Mộc tìm thấy chiếc lá mang hình hạt đậu, nhưng người giữ rừng yêu cầu đổi lấy ký ức vui nhất của cô. Mộc từ chối: nếu quên tình bạn, cô sẽ mang tên về cho ai?\n\nNgười giữ rừng mỉm cười và trả chiếc lá. Đó là câu trả lời cuối cùng. Sáng hôm sau, chiếc ghế trở lại kích thước cũ. Bạn cô chạy vào lớp, tự giới thiệu tên mình. Mộc không hỏi bạn đã đi đâu; cô chỉ kéo ghế ra và chỉ chậu đậu vừa nảy mầm."}
+      ]
+    },
+    {
+      "slug": "nguoi-giu-mua-mua", "title": "Người giữ mùa mưa", "coverLines": ["NGƯỜI GIỮ", "MÙA MƯA"], "genre": "Kỳ ảo", "price": 35000, "color": "#365463", "accent": "#c5dec9", "art": "rain",
+      "description": "Một người thợ vá ô được nhờ giữ hộ cơn mưa cuối cùng của thị trấn, nhưng chiếc bình chứa mưa bắt đầu rạn nứt.",
+      "chapters": [
+        {"title": "Chiếc bình đặt bên hiên", "text": "Người khách để lại một chiếc bình xanh và dặn bác Tư đừng mở nắp cho đến khi nghe tiếng ve đầu mùa. Bên trong bình có tiếng nước rơi, dù cầm lên nhẹ như không.\n\nThị trấn đã ba tháng không mưa. Người ta ghé tiệm vá ô chỉ để ngồi dưới hiên và nghe âm thanh trong bình. Một buổi trưa, vết rạn xuất hiện dọc thân gốm. Bác Tư lấy chiếc ô lành nhất che lên bình, nhưng nước bắt đầu rỉ qua từng kẽ tay."},
+        {"title": "Cơn mưa không cần giữ", "text": "Bác Tư định tìm keo bịt vết nứt thì cô bé hàng xóm hỏi: Nếu đó là mưa, sao mình không cho nó rơi? Bác nhìn những chậu cây đang héo, rồi mở nắp bình trước tiếng ve.\n\nMưa bay lên từ chiếc bình, tụ lại thành một đám mây nhỏ ngay trên phố. Mọi người mang hạt giống ra trồng trong cơn mưa ngắn. Khi người khách trở lại, bác Tư xin lỗi. Người ấy chỉ nhặt một mảnh gốm và nói: Bác đã giữ được mùa mưa bằng cách không giữ nó cho riêng mình."}
+      ]
+    },
+    {
+      "slug": "hen-nhau-o-tram-xe-cuoi", "title": "Hẹn nhau ở trạm xe cuối", "coverLines": ["HẸN NHAU Ở", "TRẠM XE CUỐI"], "genre": "Tình cảm", "price": 29000, "color": "#865c68", "accent": "#f3d7af", "art": "city",
+      "description": "Hai người xa lạ cùng lỡ chuyến xe cuối. Một cuộc trò chuyện ngắn giúp họ nhìn khác đi về những lần mình đến muộn.",
+      "chapters": [
+        {"title": "Chuyến xe vừa rời bến", "text": "Hà tới trạm khi đèn hậu chiếc xe vừa khuất. Bên cạnh cô, một chàng trai ôm hộp đàn cũng đang thở dốc. Họ cùng nhìn bảng giờ chạy, rồi bật cười vì chẳng còn chuyến nào để chờ.\n\nChàng trai tên Minh vừa bỏ lỡ buổi diễn thử. Hà vừa lỡ một cuộc hẹn mà cô đã chuẩn bị suốt tuần. Quán nước đối diện sắp đóng cửa, nhưng người bán vẫn rót thêm hai cốc trà. Lần đầu tiên trong ngày, Hà đặt điện thoại xuống mà không thấy mình đang chậm trễ."},
+        {"title": "Một cuộc hẹn không có giờ", "text": "Minh đàn một đoạn nhạc chưa đặt tên. Hà kể về cửa tiệm hoa cô muốn mở, dù hiện tại vẫn chưa có đủ tiền thuê. Họ không hứa sẽ giải quyết giúp nhau điều gì. Chỉ lắng nghe, giữa tiếng bác bán nước xếp ghế.\n\nKhi xe công nghệ tới, Minh hỏi tên bản nhạc nên là gì. Hà nhìn trạm xe trống và đáp: Chuyến tiếp theo. Tuần sau họ gặp lại, lần này đến sớm. Không phải để đuổi kịp ai, mà để có thêm thời gian ngồi cạnh nhau."}
+      ]
+    },
+    {
+      "slug": "mua-hoa-tren-ban-cong", "title": "Mùa hoa trên ban công", "coverLines": ["MÙA HOA", "TRÊN BAN CÔNG"], "genre": "Tình cảm", "price": 32000, "color": "#65795c", "accent": "#f3d1b4", "art": "leaves",
+      "description": "Những mẩu giấy hướng dẫn chăm cây qua hai ban công đối diện trở thành cuộc trò chuyện dịu dàng giữa hai người hàng xóm.",
+      "chapters": [
+        {"title": "Chậu cây nghiêng nắng", "text": "Ngày chuyển nhà, Liên đặt một chậu cây lên ban công rồi quên tưới suốt ba hôm. Sáng thứ tư, cô thấy một tấm bìa bên cửa sổ đối diện: Nó cần ít nắng hơn một chút.\n\nLiên chuyển chậu cây và viết chữ cảm ơn lên mặt sau hộp bánh. Người hàng xóm giơ ngón tay cái rồi biến mất sau rèm. Những ngày sau, hai ô cửa trao đổi cách pha trà, lịch cắt điện và dự báo trời mưa. Họ biết thói quen của nhau trước cả khi biết tên."},
+        {"title": "Bông hoa đầu tiên", "text": "Chậu cây nở hoa đúng hôm ô cửa đối diện đóng im. Liên chờ đến chiều rồi mang một cành hoa xuống hỏi bác bảo vệ. Người hàng xóm bị cảm, không có ai ở nhà cùng.\n\nCô để túi cam và mẩu giấy trước cửa, ký tên lần đầu tiên. Tối đó, bên ô cửa có tấm bìa mới: Tôi là Phong. Khi nào khỏe, tôi mời bạn một cốc trà. Liên treo đèn nhỏ cạnh chậu cây. Cả dãy nhà vẫn như mọi tối, nhưng khoảng cách giữa hai ban công đã ngắn hơn rất nhiều."}
+      ]
+    },
+    {
+      "slug": "quan-tra-ben-o-cua", "title": "Quán trà bên ô cửa", "coverLines": ["QUÁN TRÀ", "BÊN Ô CỬA"], "genre": "Đời thường", "price": 25000, "color": "#7d543c", "accent": "#efd6a8", "art": "window",
+      "description": "Một quán trà nhỏ sắp đóng cửa tìm lại lý do tồn tại từ cuốn sổ khách bỏ quên trên chiếc bàn cạnh cửa sổ.",
+      "chapters": [
+        {"title": "Cuốn sổ không ghi hóa đơn", "text": "Bà Hạnh dọn ngăn kéo để trả lại mặt bằng thì thấy một cuốn sổ mỏng. Trong đó, khách quen đã ghi những điều họ chưa từng nói thành lời: một buổi phỏng vấn, một lời xin lỗi, một ngày hết buồn.\n\nBà không biết ai bắt đầu cuốn sổ. Trang cuối chỉ có một câu hỏi: Khi quán đóng cửa, chúng mình sẽ ngồi ở đâu? Bà để cuốn sổ lên bàn cạnh ô cửa, pha ấm trà cuối của ngày và ngồi chờ người nhận lại."},
+        {"title": "Chiếc bàn dành cho ngày mai", "text": "Khách quen lần lượt tới. Không ai đề nghị bà làm việc thêm để cứu quán. Họ cùng tính một cách khác: mở ba buổi mỗi tuần, chia nhau trông quán, dành góc trong cho tủ sách dùng chung.\n\nBà Hạnh đồng ý thử trong một tháng. Tấm biển mới nhỏ hơn tấm cũ, ghi rõ ngày nghỉ để bà có thời gian thăm cháu. Cuốn sổ vẫn đặt cạnh ô cửa. Trang đầu tiên của tháng mới, bà tự viết: Hôm nay, tôi được ngồi xuống uống trà khi trà còn nóng."}
+      ]
+    },
+    {
+      "slug": "ngay-chung-ta-di-cham", "title": "Ngày chúng ta đi chậm", "coverLines": ["NGÀY CHÚNG TA", "ĐI CHẬM"], "genre": "Đời thường", "price": 25000, "color": "#527579", "accent": "#f0d4a1", "art": "mountain",
+      "description": "Chiếc xe hỏng giữa đường khiến một người con có dịp đi bộ cùng cha và nghe câu chuyện mà lâu nay anh chưa có thời gian hỏi.",
+      "chapters": [
+        {"title": "Ba cây số về nhà", "text": "Xe hỏng cách nhà ba cây số. Sơn định gọi ngay thợ sửa, nhưng cha anh đề nghị gửi xe lại quán nước rồi đi bộ. Trời chiều mát, con đường cũ không còn nhiều xe.\n\nSơn đi nhanh theo thói quen, được một đoạn mới thấy cha ở phía sau. Anh quay lại. Cha đang chỉ một gốc me, nơi ngày trước ông đợi mẹ anh tan học. Sơn đã đi ngang cái cây ấy hàng trăm lần mà chưa từng biết nó gắn với một cuộc hẹn."},
+        {"title": "Điều không có trên lịch", "text": "Hai cha con ghé mua bánh, ngồi nghỉ ở sân đình rồi mới về. Sơn không hỏi hết câu chuyện về thời trẻ của cha, nhưng anh đã biết cha từng muốn làm thợ mộc và vẫn còn giữ một chiếc bào nhỏ.\n\nTối đó, Sơn dời một cuộc hẹn không cần thiết của cuối tuần. Anh muốn cùng cha sửa chiếc ghế ngoài hiên. Quãng đường ba cây số không giúp anh tới đích sớm hơn. Nó giúp anh nhận ra rằng có những người vẫn luôn đi bên mình, chỉ là mình đã bước quá nhanh."}
+      ]
+    },
+    {
+      "slug": "chu-cao-va-chiec-chuong-gio", "title": "Chú cáo và chiếc chuông gió", "coverLines": ["CHÚ CÁO VÀ", "CHIẾC CHUÔNG GIÓ"], "genre": "Thiếu nhi", "price": 19000, "color": "#b96537", "accent": "#ffdf9b", "art": "fox",
+      "description": "Cáo nhỏ muốn làm chiếc chuông gió kêu thật hay, rồi nhận ra âm thanh vui nhất là khi có bạn bè cùng góp sức.",
+      "chapters": [
+        {"title": "Chiếc chuông im lặng", "text": "Cáo nhỏ nhặt được ba chiếc vỏ hạt và một sợi dây đỏ. Bạn buộc chúng lên cành cây, chờ gió tới. Nhưng vỏ hạt chỉ chạm nhau lách cách, chẳng giống chiếc chuông ở nhà bác Gấu.\n\nCáo thử kéo dây thật căng, rồi treo lên cao hơn. Chuông vẫn không hay. Nhím đi ngang xin giúp một tay. Cáo định lắc đầu vì muốn tự làm, nhưng nhìn những nút dây rối, bạn nhích sang một bên để Nhím ngồi cạnh."},
+        {"title": "Bản nhạc trên cành cây", "text": "Nhím thêm một thanh gỗ nhỏ, Sóc mang tới hai chiếc vỏ quả khô, còn Thỏ tìm một nơi gió vừa đủ. Khi các bạn treo chuông lên, âm thanh vang ra nhẹ như tiếng mưa rơi trên lá.\n\nCáo định viết tên mình lên cành cây rồi đổi ý. Bạn vẽ bốn dấu chân cạnh nhau. Chiều đó, cả nhóm ngồi dưới chuông ăn hạt dẻ. Không ai biết chính xác phần nào làm tiếng chuông hay hơn. Cáo chỉ biết mình không còn phải ngồi chờ gió một mình."}
+      ]
+    },
+    {
+      "slug": "hat-mam-cua-be-may", "title": "Hạt mầm của bé Mây", "coverLines": ["HẠT MẦM", "CỦA BÉ MÂY"], "genre": "Thiếu nhi", "price": 19000, "color": "#537842", "accent": "#f5df9b", "art": "leaves",
+      "description": "Bé Mây học cách chờ một hạt đậu lớn lên và phát hiện rằng chăm sóc không có nghĩa là làm thay mọi việc.",
+      "chapters": [
+        {"title": "Chậu đất chưa có gì", "text": "Mây gieo hạt đậu vào chiếc cốc cũ. Cứ một lát em lại đào lên xem hạt đã lớn chưa. Đến chiều, hạt vẫn nằm im, còn ngón tay Mây thì đầy đất.\n\nBà đem tới một chiếc que nhỏ và bảo Mây đánh dấu chỗ gieo. Từ hôm đó, em chỉ tưới vừa đủ nước, đặt cốc cạnh cửa sổ và vẽ một hình mặt trời vào cuốn sổ mỗi sáng. Em vẫn rất muốn biết điều gì đang xảy ra dưới đất, nhưng cố để hạt đậu được yên."},
+        {"title": "Chiếc lá đầu tiên", "text": "Sáng ngày thứ tư, mặt đất nhô lên một chút. Mây gọi bà thật khẽ vì sợ mầm giật mình. Một chiếc lá xanh bé xíu đang gỡ lớp vỏ hạt trên đầu.\n\nMây muốn giúp kéo vỏ ra, nhưng bà đề nghị chờ thêm. Buổi trưa, chiếc lá tự mở. Mây vẽ nó vào sổ, bên cạnh bốn mặt trời. Khi bạn sang chơi hỏi bí quyết làm cây lớn, em chỉ chiếc bình tưới nhỏ: Tớ chăm nó mỗi ngày, rồi để nó tự làm phần của mình."}
+      ]
+    },
+    {
+      "slug": "nhung-khoang-lang-diu-dang", "title": "Những khoảng lặng dịu dàng", "coverLines": ["NHỮNG KHOẢNG", "LẶNG DỊU DÀNG"], "genre": "Tản văn", "price": 22000, "color": "#817569", "accent": "#f4e0b7", "art": "window",
+      "description": "Hai lát cắt nhỏ về việc lắng nghe và nghỉ ngơi, dành cho những buổi chiều cần đặt xuống một phần vội vã.",
+      "chapters": [
+        {"title": "Chiếc ghế bên hiên", "text": "Có một chiếc ghế tôi thường dùng để đặt túi xách, áo khoác và những món đồ chưa kịp cất. Nó đầy đến mức tôi quên rằng chiếc ghế vốn dành cho một người ngồi.\n\nMột chiều, tôi dọn ghế và mang cốc nước ra hiên. Không có quyết định quan trọng nào được đưa ra. Tôi chỉ nhìn bóng nắng di chuyển trên nền gạch, nghe nhà bên cạnh rửa bát. Khoảng nghỉ ấy không làm các việc còn lại biến mất, nhưng khi đứng dậy, tôi đã có thêm chỗ để bắt đầu."},
+        {"title": "Nghe một người nói hết", "text": "Lần đầu bạn kể về một ngày buồn, tôi đã vội đưa ra ba lời khuyên. Bạn cảm ơn, rồi đổi chủ đề. Mãi sau tôi mới hiểu có những câu chuyện chưa cần một phương án giải quyết ngay lập tức.\n\nLần sau, tôi ngồi yên hơn. Tôi hỏi bạn có muốn kể tiếp không, có cần một cốc nước không. Chúng tôi vẫn chưa tìm được câu trả lời cho mọi chuyện. Nhưng câu chuyện đã được nói hết, và người kể không còn phải mang nó một mình suốt cả buổi tối."}
+      ]
+    },
+    {
+      "slug": "mot-ngay-du-binh-yen", "title": "Một ngày đủ bình yên", "coverLines": ["MỘT NGÀY", "ĐỦ BÌNH YÊN"], "genre": "Tản văn", "price": 22000, "color": "#3c6c71", "accent": "#eac997", "art": "sea",
+      "description": "Những ghi chép ngắn về bữa sáng, một con đường quen và cảm giác biết ơn những điều chưa từng đòi hỏi phải thật lớn lao.",
+      "chapters": [
+        {"title": "Bữa sáng không mang theo điện thoại", "text": "Tôi thử để điện thoại trong phòng khi xuống ăn sáng. Mười phút đầu hơi dài. Tôi nghe rõ tiếng thìa chạm cốc, nhận ra quán vừa thay một chiếc rèm, và thấy bác bán hàng luôn để phần bánh ít ngọt cho một vị khách quen.\n\nTôi không biến thành một người khác sau bữa sáng ấy. Công việc vẫn bận, tin nhắn vẫn chờ. Chỉ có một khoảng nhỏ trong ngày đã được sống trọn, thay vì bị lướt qua giữa hai lần nhìn màn hình."},
+        {"title": "Đi ngang mùa nắng mới", "text": "Đường về nhà hôm nay có mùi lá khô. Tôi từng mong mọi ngày bình yên đều phải có một chuyến đi xa, một căn phòng đẹp hoặc một điều đáng để kể lại. Rồi có hôm, điều dễ chịu nhất chỉ là về đến nhà trước cơn mưa.\n\nTôi mở cửa sổ, cất đôi giày và tưới chậu cây còn ẩm. Chẳng có bức ảnh nào được chụp. Nhưng nếu cần nhớ về ngày hôm ấy, tôi sẽ nhớ tiếng mưa bắt đầu sau khi mình đã kịp ngồi xuống, và ánh đèn trong bếp vẫn còn ấm."}
+      ]
+    }
+  ]
+}

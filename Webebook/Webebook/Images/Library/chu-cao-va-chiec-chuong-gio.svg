@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="900" viewBox="0 0 640 900" role="img" aria-labelledby="title desc">
+<title id="title">Chú cáo và chiếc chuông gió</title><desc id="desc">Bìa truyện mẫu do Webebook tự thiết kế.</desc>
+<rect width="640" height="900" rx="8" fill="#b96537"/>
+<rect x="14" width="4" height="900" fill="#fff" opacity=".12"/>
+<rect x="35" y="35" width="570" height="830" rx="2" fill="none" stroke="#ffdf9b" opacity=".35"/>
+<g fill="#ffdf9b" font-family="Arial, sans-serif"><text x="54" y="83" font-size="15" letter-spacing="4">WEBEBOOK ORIGINALS</text></g>
+<g fill="#fff7e8" font-family="Georgia, 'Times New Roman', serif"><text x="54" y="171" font-size="45" font-weight="600">CHÚ CÁO VÀ</text><text x="54" y="234" font-size="45" font-weight="600">CHIẾC CHUÔNG GIÓ</text></g>
+<path d="m177 407 143 76 143-76-30 196-113 75-113-75Z" fill="#ffdf9b"/><path d="m177 407 60 37-69-101Zm286 0-60 37 69-101Z" fill="#ffdf9b"/><path d="m207 520 113 111 113-111-19 85-94 73-94-73Z" fill="#fff" opacity=".75"/><path d="m302 617 18 14 18-14Z" fill="#473a34"/><g fill="#473a34"><circle cx="259" cy="526" r="7"/><circle cx="381" cy="526" r="7"/></g>
+<path d="M54 748h532" stroke="#ffdf9b" opacity=".45"/>
+<g font-family="Arial, sans-serif" fill="#ffdf9b"><text x="54" y="788" font-size="20">Thiếu nhi</text><text x="54" y="826" font-size="13" letter-spacing="1.2">BỘ SƯU TẬP MẪU · WEBEBOOK STUDIO</text></g></svg>

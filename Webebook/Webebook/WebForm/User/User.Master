@@ -1,0 +1,449 @@
+﻿<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="User.Master.cs" Inherits="Webebook.WebForm.User.UserMaster" %>
+
+<!DOCTYPE html>
+<html lang="vi">
+<head runat="server">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%: Page.Title %> - Webebook</title>
+
+        <%-- === FAVICON TỐI ƯU & MANIFEST (Dành cho các file đã tạo) === --%>
+        <%-- File .ico cho tương thích rộng --%>
+        <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+        <link rel="icon" href="/favicon.ico" type="image/x-icon">
+
+        <%-- File PNG với kích thước cụ thể cho trình duyệt hiện đại --%>
+        <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16.png">
+        <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32.png">
+
+        <%-- Icon cho thiết bị Apple --%>
+        <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+
+        <%-- Link tới Web App Manifest (cho PWA, Android Add to Homescreen) --%>
+        <link rel="manifest" href="/site.webmanifest">
+
+        <%-- (Tùy chọn) Khai báo màu nền cho Tile của Windows & Theme trình duyệt --%>
+        <meta name="msapplication-TileColor" content="#2d89ef"> <%-- Màu này thường có trong file manifest hoặc bạn tự chọn --%>
+        <meta name="theme-color" content="#ffffff"> <%-- Màu nền trình duyệt mobile, thường là trắng hoặc màu chủ đạo --%>
+        <%-- === KẾT THÚC FAVICON & MANIFEST === --%>
+
+
+    <%-- Link Tailwind CSS --%>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <%-- Link Font Awesome --%>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" />
+    <%-- Link CSS tùy chỉnh (nếu có) --%>
+    <%-- <link href="<%: ResolveUrl("~/Styles/main.css") %>" rel="stylesheet" type="text/css" /> --%>
+    <asp:ContentPlaceHolder ID="head" runat="server">
+        <%-- Placeholder cho CSS/JS riêng của trang con --%>
+    </asp:ContentPlaceHolder>
+    <style>
+        /* --- Nâng cấp: CSS cho Transitions --- */
+        /* Dropdown hồ sơ */
+        .profile-dropdown {
+            position: absolute; right: 0; top: 100%; margin-top: 0.5rem; width: 12rem;
+            background-color: white; border-radius: 0.375rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            border: 1px solid #e5e7eb; z-index: 50;
+            /* Transition */
+            transition: opacity 0.15s ease-out, transform 0.15s ease-out;
+            transform-origin: top right;
+            opacity: 0; transform: scale(0.95); pointer-events: none; /* Ẩn ban đầu */
+        }
+        .profile-dropdown.open { /* Lớp 'open' sẽ kích hoạt transition */
+             opacity: 1; transform: scale(1); pointer-events: auto;
+        }
+        .profile-dropdown a, .profile-dropdown button {
+            display: block; padding: 0.75rem 1rem; font-size: 0.875rem; color: #374151;
+            text-decoration: none; transition: background-color 0.15s ease-in-out;
+            white-space: nowrap; width: 100%; text-align: left; background: none; border: none; cursor: pointer;
+        }
+        .profile-dropdown a:hover, .profile-dropdown button:hover { background-color: #f3f4f6; }
+        .profile-dropdown a i, .profile-dropdown button i { margin-right: 0.75rem; width: 1em; text-align:center; }
+        .profile-dropdown .dropdown-divider { border-top: 1px solid #e5e7eb; margin: 0.25rem 0; }
+
+        /* Avatar styles */
+        .user-avatar { width: 2.5rem; height: 2.5rem; border-radius: 9999px; object-fit: cover; border: 2px solid white; background-color: #e5e7eb; }
+
+        /* Modal đăng xuất */
+        #logoutConfirmModal {
+            transition: opacity 0.2s ease-in-out; /* Transition cho overlay */
+        }
+        #logoutConfirmModal.hidden {
+             opacity: 0; pointer-events: none; /* Đảm bảo modal ẩn không tương tác được */
+        }
+        #logoutConfirmModal > div > div { /* Target khối nội dung bên trong */
+            transition: transform 0.2s ease-in-out;
+            transform: scale(0.95);
+        }
+        #logoutConfirmModal:not(.hidden) > div > div {
+             transform: scale(1); /* Hiệu ứng phóng to khi hiện */
+        }
+
+         /* Mobile Menu */
+        #user-mobile-menu {
+            transition: max-height 0.3s ease-in-out, opacity 0.3s ease-in-out;
+            overflow: hidden;
+            max-height: 0; /* Ẩn ban đầu */
+            opacity: 0;
+        }
+        #user-mobile-menu:not(.hidden) {
+            max-height: 500px; /* Chiều cao đủ lớn để chứa nội dung, điều chỉnh nếu cần */
+            opacity: 1;
+        }
+        /* --- Kết thúc CSS Transitions --- */
+    </style>
+    <link href="<%: ResolveUrl("~/Content/Styles/redesign.css?v=20261116-2") %>" rel="stylesheet" type="text/css" />
+    <link href="<%: ResolveUrl("~/Content/Styles/commerce.css?v=20261116-4") %>" rel="stylesheet" type="text/css" />
+</head>
+<body class="member-shell bg-gray-100">
+    <form id="form1" runat="server">
+
+        <%-- *** SCRIPTMANAGER *** --%>
+            <asp:ScriptManager ID="ScriptManager1" runat="server" EnablePageMethods="true">
+            </asp:ScriptManager>
+        <%-- *** KẾT THÚC SCRIPTMANAGER *** --%>
+
+        <div class="flex flex-col min-h-screen">
+            <header class="store-header bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-md sticky top-0 z-50">
+                <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+                    <%-- Logo --%>
+                    <asp:HyperLink ID="hlLogoUser" runat="server" NavigateUrl="~/WebForm/User/usertrangchu.aspx" CssClass="text-2xl font-bold tracking-tight hover:opacity-90 transition-opacity">
+                        <i class="fas fa-book-open mr-2"></i> Webebook
+                    </asp:HyperLink>
+
+                    <%-- Thanh Tìm Kiếm Desktop --%>
+                    <div class="store-search hidden md:flex flex-grow max-w-xl mx-4" role="search" aria-label="Tìm sách">
+                        <div class="relative w-full">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-3"> <i class="fas fa-search text-gray-400"></i> </span>
+                            <asp:TextBox ID="txtSearchUser" runat="server" CssClass="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-full text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-300 focus:border-transparent shadow-sm" placeholder="Tìm kiếm sách, tác giả..."></asp:TextBox>
+                        </div>
+                        <asp:Button ID="btnSearchUser" runat="server" Text="Tìm" CssClass="ml-2 bg-purple-500 hover:bg-purple-700 text-white font-semibold py-2 px-5 rounded-full shadow-sm transition duration-150 ease-in-out" OnClick="btnSearchUser_Click" />
+                    </div>
+
+                    <%-- Điều hướng & Hồ sơ Desktop --%>
+                    <nav class="flex items-center space-x-3 md:space-x-5">
+                        <asp:HyperLink ID="hlHomeUserNav" runat="server" NavigateUrl="~/WebForm/User/usertrangchu.aspx" CssClass="text-sm font-medium hover:text-purple-200 transition-colors hidden md:inline-block">Trang Chủ</asp:HyperLink>
+                        <asp:HyperLink ID="hlBooksUserNav" runat="server" NavigateUrl="~/WebForm/User/danhsachsach_user.aspx" CssClass="text-sm font-medium hover:text-purple-200 transition-colors hidden md:inline-block">Danh Sách Sách</asp:HyperLink>
+                        <asp:HyperLink ID="hlCartUserNav" runat="server" NavigateUrl="~/WebForm/User/giohang_user.aspx" CssClass="text-sm font-medium hover:text-purple-200 transition-colors relative hidden md:inline-block">
+                            <i class="fas fa-shopping-cart"></i> Giỏ Hàng
+                            <asp:Label ID="lblCartCountBadge" runat="server" CssClass="absolute -top-1 -right-2 bg-red-500 text-white text-xs font-bold rounded-full px-1.5 py-0.5" Visible="false"></asp:Label>
+                        </asp:HyperLink>
+
+                        <%-- Khu vực Hồ sơ --%>
+                        <div class="relative">
+                            <button type="button" id="profile-button" class="flex items-center text-sm rounded-full focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-purple-600 focus:ring-white" aria-expanded="false" aria-haspopup="true">
+                                <span class="sr-only">Mở menu người dùng</span>
+                                <asp:Image ID="imgUserAvatar" runat="server" CssClass="user-avatar" AlternateText="Avatar" />
+                                <asp:Label ID="lblUserNameDisplay" runat="server" CssClass="ml-2 hidden sm:inline-block font-medium" Text="Tài khoản"></asp:Label>
+                                <i class="fas fa-chevron-down ml-1 text-xs opacity-70 hidden sm:inline-block"></i>
+                            </button>
+                            <%-- Dropdown Menu --%>
+                            <div id="profile-dropdown" class="profile-dropdown"> <%-- Lớp `open` sẽ được JS thêm/xóa --%>
+                                <asp:HyperLink ID="hlCartDropdown" runat="server" NavigateUrl="~/WebForm/User/giohang_user.aspx" >
+                                    <i class="fas fa-shopping-cart fa-fw"></i> Giỏ Hàng
+                                    <asp:Label ID="lblCartCountDropdown" runat="server" CssClass="ml-auto bg-red-500 text-white text-xs font-bold rounded-full px-1.5 py-0.5" Visible="false"></asp:Label>
+                                </asp:HyperLink>
+                                <asp:HyperLink ID="hlPurchaseHistory" runat="server" NavigateUrl="~/WebForm/User/lichsumuahang.aspx"><i class="fas fa-history fa-fw"></i> Lịch Sử Mua</asp:HyperLink>
+                                <asp:HyperLink ID="hlMyBookshelf" runat="server" NavigateUrl="~/WebForm/User/tusach.aspx"><i class="fas fa-book fa-fw"></i> Tủ Sách</asp:HyperLink>
+                                <asp:HyperLink ID="hlProfile" runat="server" NavigateUrl="~/WebForm/User/thongtincanhan.aspx"><i class="fas fa-user-cog fa-fw"></i> Hồ Sơ</asp:HyperLink>
+                                <div class="dropdown-divider"></div>
+                                <%-- Nút Logout Desktop (Đã xóa OnClientClick) --%>
+                                <asp:LinkButton ID="lnkLogout" runat="server" OnClick="lnkLogout_Click" CssClass="text-red-600">
+                                    <i class="fas fa-sign-out-alt fa-fw"></i> Đăng Xuất
+                                </asp:LinkButton>
+                            </div>
+                        </div>
+                        <%-- Nút menu cho mobile --%>
+                        <button type="button" id="user-mobile-menu-button" class="md:hidden p-2 rounded-md hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-white" aria-label="Menu">
+                            <i class="fas fa-bars text-xl"></i>
+                        </button>
+                    </nav>
+                </div>
+                <%-- Mobile Menu (Ẩn ban đầu, dùng CSS transition) --%>
+                <div id="user-mobile-menu" class="md:hidden hidden px-2 pt-2 pb-3 space-y-1"> <%-- Lớp `hidden` sẽ được JS thêm/xóa --%>
+                    <asp:HyperLink ID="hlHomeUserNavMobile" runat="server" NavigateUrl="~/WebForm/User/usertrangchu.aspx" CssClass="block px-3 py-2 rounded-md text-base font-medium hover:bg-purple-700">Trang Chủ</asp:HyperLink>
+                    <asp:HyperLink ID="hlBooksUserNavMobile" runat="server" NavigateUrl="~/WebForm/User/danhsachsach_user.aspx" CssClass="block px-3 py-2 rounded-md text-base font-medium hover:bg-purple-700">Danh Sách Sách</asp:HyperLink>
+                    <asp:HyperLink ID="hlCartUserNavMobile" runat="server" NavigateUrl="~/WebForm/User/giohang_user.aspx" CssClass="block px-3 py-2 rounded-md text-base font-medium hover:bg-purple-700">Giỏ Hàng</asp:HyperLink>
+                    <asp:HyperLink ID="hlPurchaseHistoryMobile" runat="server" NavigateUrl="~/WebForm/User/lichsumuahang.aspx" CssClass="block px-3 py-2 rounded-md text-base font-medium hover:bg-purple-700">Lịch Sử Mua</asp:HyperLink>
+                    <asp:HyperLink ID="hlMyBookshelfMobile" runat="server" NavigateUrl="~/WebForm/User/tusach.aspx" CssClass="block px-3 py-2 rounded-md text-base font-medium hover:bg-purple-700">Tủ Sách</asp:HyperLink>
+                    <asp:HyperLink ID="hlProfileMobile" runat="server" NavigateUrl="~/WebForm/User/thongtincanhan.aspx" CssClass="block px-3 py-2 rounded-md text-base font-medium hover:bg-purple-700">Hồ Sơ</asp:HyperLink>
+                    <div class="pt-2 border-t border-purple-700">
+                         <%-- Nút Logout Mobile (Đã xóa OnClientClick) --%>
+                         <asp:LinkButton ID="lnkLogoutMobile" runat="server" OnClick="lnkLogout_Click" CssClass="block w-full text-left px-3 py-2 rounded-md text-base font-medium text-red-300 hover:bg-purple-700 hover:text-white">
+                             Đăng Xuất
+                         </asp:LinkButton>
+                    </div>
+                    <%-- Thanh tìm kiếm cho mobile --%>
+                    <div class="px-2 pt-3">
+                        <div class="relative w-full">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-3"> <i class="fas fa-search text-gray-400"></i> </span>
+                            <asp:TextBox ID="txtSearchUserMobile" runat="server" CssClass="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-full text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-300 focus:border-transparent shadow-sm" placeholder="Tìm kiếm..."></asp:TextBox>
+                        </div>
+                        <asp:Button ID="btnSearchUserMobile" runat="server" Text="Tìm" CssClass="mt-2 w-full bg-purple-500 hover:bg-purple-700 text-white font-semibold py-2 px-5 rounded-full shadow-sm transition duration-150 ease-in-out" OnClick="btnSearchUser_Click" />
+                    </div>
+                </div>
+                <nav class="store-subnav" aria-label="Khám phá cửa hàng">
+                    <a href="<%: ResolveUrl("~/WebForm/User/danhsachsach_user.aspx") %>"><i class="fas fa-bars" aria-hidden="true"></i> Tất cả sách</a>
+                    <a href="<%: ResolveUrl("~/WebForm/User/tusach.aspx") %>">Tủ sách của tôi</a>
+                    <a href="<%: ResolveUrl("~/WebForm/User/usertrangchu.aspx#tiep-tuc-doc") %>">Tiếp tục đọc</a>
+                    <a href="<%: ResolveUrl("~/WebForm/User/lichsumuahang.aspx") %>">Đơn hàng</a>
+                    <span class="store-subnav-note">Một cuốn sách hay. Một thế giới mới.</span>
+                </nav>
+            </header>
+
+            <main class="flex-grow container mx-auto px-4 py-6 md:py-8">
+                <%-- Nội dung trang con --%>
+                <asp:ContentPlaceHolder ID="ContentPlaceHolder1" runat="server" />
+            </main>
+
+            <footer class="bg-gray-800 text-gray-300 p-6 mt-auto">
+                <div class="container mx-auto text-center text-sm">
+                     <p class="mb-2">&copy; <%: DateTime.Now.Year %> Webebook. Phát triển bởi [Nhóm 5].</p>
+                     <p class="mt-2">
+                         <asp:HyperLink ID="hlFooterAbout" runat="server" NavigateUrl="~/WebForm/User/gioithieu_user.aspx#about" CssClass="hover:text-white hover:underline px-2"> Về Chúng Tôi </asp:HyperLink> |
+                         <asp:HyperLink ID="hlFooterContact" runat="server" NavigateUrl="~/WebForm/User/gioithieu_user.aspx#contact" CssClass="hover:text-white hover:underline px-2"> Liên Hệ </asp:HyperLink> |
+                         <asp:HyperLink ID="hlFooterTerms" runat="server" NavigateUrl="~/WebForm/User/gioithieu_user.aspx#terms" CssClass="hover:text-white hover:underline px-2"> Điều Khoản Dịch Vụ </asp:HyperLink>
+                    </p>
+                </div>
+            </footer>
+        </div> <%-- End flex flex-col min-h-screen --%>
+
+        <%-- *** MODAL XÁC NHẬN ĐĂNG XUẤT (Đã nâng cấp) *** --%>
+        <%-- Nâng cấp: Thêm tabindex="-1" để modal có thể nhận focus programmatically --%>
+        <div id="logoutConfirmModal" tabindex="-1" class="fixed inset-0 z-[100] flex items-center justify-center bg-black bg-opacity-60 hidden" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+             <%-- Nâng cấp: Thêm role="document" cho khối nội dung chính --%>
+            <div class="bg-white rounded-lg shadow-xl transform transition-all sm:max-w-lg sm:w-full m-4" role="document">
+                <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                    <div class="sm:flex sm:items-start">
+                        <div class="mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-red-100 sm:mx-0 sm:h-10 sm:w-10">
+                            <i class="fas fa-exclamation-triangle text-red-600" aria-hidden="true"></i>
+                        </div>
+                        <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left">
+                            <h3 class="text-lg leading-6 font-medium text-gray-900" id="modal-title">
+                                Xác nhận Đăng Xuất
+                            </h3>
+                            <div class="mt-2">
+                                <p class="text-sm text-gray-500">
+                                    Bạn có chắc chắn muốn đăng xuất khỏi tài khoản?
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                    <button type="button" id="logoutConfirmBtn" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-red-600 text-base font-medium text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 sm:ml-3 sm:w-auto sm:text-sm">
+                        Đăng Xuất
+                    </button>
+                    <button type="button" id="logoutCancelBtn" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">
+                        Hủy Bỏ
+                    </button>
+                </div>
+            </div>
+        </div>
+        <%-- *** KẾT THÚC MODAL *** --%>
+
+        <script>
+            // --- User Profile Dropdown Toggle ---
+            const profileButton = document.getElementById('profile-button');
+            const profileDropdown = document.getElementById('profile-dropdown');
+            if (profileButton && profileDropdown) {
+                profileButton.addEventListener('click', (event) => {
+                    event.stopPropagation(); // Ngăn click lan ra document ngay lập tức
+                    const isOpen = profileDropdown.classList.contains('open');
+                    // Đóng các menu/modal khác nếu đang mở (ví dụ)
+                    // hideLogoutModal(); // Nếu muốn đóng modal logout khi mở profile
+                    // hideMobileMenu(); // Nếu muốn đóng mobile menu khi mở profile
+                    profileDropdown.classList.toggle('open');
+                    profileButton.setAttribute('aria-expanded', !isOpen);
+                });
+                // Đóng khi click ra ngoài
+                document.addEventListener('click', (event) => {
+                    if (!profileButton.contains(event.target) && !profileDropdown.contains(event.target)) {
+                        profileDropdown.classList.remove('open');
+                        profileButton.setAttribute('aria-expanded', 'false');
+                    }
+                });
+                // Nâng cấp: Đóng bằng Escape
+                profileDropdown.addEventListener('keydown', (event) => {
+                    if (event.key === 'Escape') {
+                        profileDropdown.classList.remove('open');
+                        profileButton.setAttribute('aria-expanded', 'false');
+                        profileButton.focus(); // Trả focus về nút mở
+                    }
+                });
+            }
+
+            // --- User Mobile Menu Toggle ---
+            const userMenuButton = document.getElementById('user-mobile-menu-button');
+            const userMobileMenu = document.getElementById('user-mobile-menu');
+            function hideMobileMenu() { // Tạo hàm để có thể gọi từ nơi khác
+                if (userMobileMenu && !userMobileMenu.classList.contains('hidden')) {
+                    userMobileMenu.classList.add('hidden');
+                }
+            }
+            if (userMenuButton && userMobileMenu) {
+                userMenuButton.addEventListener('click', (event) => {
+                    event.stopPropagation();
+                    // Đóng các menu khác nếu đang mở
+                    // hideLogoutModal();
+                    // if (profileDropdown) profileDropdown.classList.remove('open');
+                    userMobileMenu.classList.toggle('hidden'); // CSS transition sẽ xử lý animation
+                });
+                // Có thể thêm đóng khi click ra ngoài hoặc khi chọn 1 link trong menu mobile
+            }
+
+            // --- Search Sync ---
+            const btnSearchUserMobile = document.getElementById('<%= btnSearchUserMobile.ClientID %>');
+            const txtSearchUserMobileInput = document.getElementById('<%= txtSearchUserMobile.ClientID %>');
+            const txtSearchUserInput = document.getElementById('<%= txtSearchUser.ClientID %>');
+            if (btnSearchUserMobile && txtSearchUserMobileInput && txtSearchUserInput) {
+                btnSearchUserMobile.addEventListener('click', function () {
+                    if (txtSearchUserInput && txtSearchUserMobileInput.value) {
+                        txtSearchUserInput.value = txtSearchUserMobileInput.value;
+                        // Không cần gọi click() của btnSearchUser vì sự kiện OnClick="btnSearchUser_Click"
+                        // đã được gán cho cả hai nút tìm kiếm. ASP.NET sẽ xử lý việc này.
+                    }
+                });
+            }
+
+            // --- Upgraded Logout Confirmation Modal Logic ---
+            const logoutModal = document.getElementById('logoutConfirmModal');
+            const confirmLogoutBtn = document.getElementById('logoutConfirmBtn');
+            const cancelLogoutBtn = document.getElementById('logoutCancelBtn');
+            const lnkLogoutDesktop = document.getElementById('<%= lnkLogout.ClientID %>');
+            const lnkLogoutMobileBtn = document.getElementById('<%= lnkLogoutMobile.ClientID %>');
+
+            let targetLogoutControlId = null;
+            let previouslyFocusedElement = null; // Nâng cấp: Lưu trữ focus trước khi mở modal
+
+            // Nâng cấp: Hàm lấy các phần tử có thể focus trong modal
+            function getFocusableElements(container) {
+                if (!container) return [];
+                return Array.from(
+                    container.querySelectorAll(
+                        'a[href]:not([disabled]), button:not([disabled]), textarea:not([disabled]), input[type="text"]:not([disabled]), input[type="radio"]:not([disabled]), input[type="checkbox"]:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+                    )
+                ).filter(el => !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length)); // Chỉ lấy element hiển thị
+            }
+
+            function showLogoutModal(targetId, triggerElement) {
+                targetLogoutControlId = targetId;
+                previouslyFocusedElement = triggerElement || document.activeElement; // Lưu element đã trigger hoặc đang active
+
+                if (logoutModal) {
+                    // Đóng các menu khác trước khi mở modal
+                    hideMobileMenu();
+                    if (profileDropdown) profileDropdown.classList.remove('open');
+
+                    logoutModal.classList.remove('hidden'); // Hiển thị modal (CSS transition)
+
+                    // Nâng cấp: Focus vào nút Hủy Bỏ (an toàn hơn) hoặc nút Xác Nhận
+                     const focusableElements = getFocusableElements(logoutModal.querySelector('[role="document"]'));
+                     if (focusableElements.length > 0) {
+                        (focusableElements[1] || focusableElements[0]).focus(); // Ưu tiên nút Hủy (thường là thứ 2 trong DOM)
+                     } else {
+                        logoutModal.focus(); // Focus vào chính modal nếu không có nút nào
+                     }
+
+                    // Nâng cấp: Thêm listener cho keyboard khi modal mở
+                    document.addEventListener('keydown', handleModalKeydown);
+                }
+            }
+
+            function hideLogoutModal() {
+                if (logoutModal && !logoutModal.classList.contains('hidden')) {
+                    logoutModal.classList.add('hidden'); // Ẩn modal (CSS transition)
+
+                    // Nâng cấp: Gỡ listener keyboard
+                    document.removeEventListener('keydown', handleModalKeydown);
+
+                    // Nâng cấp: Trả focus về element trước đó
+                    if (previouslyFocusedElement) {
+                         // Delay nhẹ để đảm bảo modal thực sự ẩn trước khi trả focus
+                         setTimeout(() => {
+                            previouslyFocusedElement.focus();
+                         }, 0);
+                    }
+                }
+                targetLogoutControlId = null;
+                previouslyFocusedElement = null;
+            }
+
+            // Nâng cấp: Xử lý Keyboard (Esc và Tab trapping)
+            function handleModalKeydown(event) {
+                 if (!logoutModal || logoutModal.classList.contains('hidden')) return; // Bỏ qua nếu modal không hiển thị
+
+                if (event.key === 'Escape') {
+                    event.stopPropagation(); // Ngăn event khác (ví dụ đóng dropdown)
+                    hideLogoutModal();
+                    return;
+                }
+
+                if (event.key === 'Tab') {
+                    const focusableElements = getFocusableElements(logoutModal.querySelector('[role="document"]'));
+                    if (focusableElements.length === 0) return; // Không có gì để focus
+
+                    const firstElement = focusableElements[0];
+                    const lastElement = focusableElements[focusableElements.length - 1];
+
+                    if (event.shiftKey) { // Shift + Tab
+                        if (document.activeElement === firstElement) {
+                            lastElement.focus(); // Vòng về cuối
+                            event.preventDefault();
+                        }
+                    } else { // Tab
+                        if (document.activeElement === lastElement) {
+                            firstElement.focus(); // Vòng về đầu
+                            event.preventDefault();
+                        }
+                    }
+                    // Đảm bảo focus không thoát ra ngoài nếu có lỗi logic trên
+                    if (!focusableElements.includes(document.activeElement)) {
+                       firstElement.focus();
+                       event.preventDefault();
+                    }
+                }
+            }
+
+            // --- Gán sự kiện cho các nút ---
+            if (lnkLogoutDesktop) {
+                lnkLogoutDesktop.addEventListener('click', function (event) {
+                    event.preventDefault();
+                    showLogoutModal('<%= lnkLogout.UniqueID %>', event.currentTarget); // Truyền UniqueID và element trigger
+                });
+            }
+            if (lnkLogoutMobileBtn) {
+                lnkLogoutMobileBtn.addEventListener('click', function (event) {
+                    event.preventDefault();
+                    showLogoutModal('<%= lnkLogoutMobile.UniqueID %>', event.currentTarget); // Truyền UniqueID và element trigger
+                });
+            }
+            if (cancelLogoutBtn) {
+                cancelLogoutBtn.addEventListener('click', hideLogoutModal);
+            }
+            if (confirmLogoutBtn) {
+                confirmLogoutBtn.addEventListener('click', function () {
+                    const targetId = targetLogoutControlId; // Lưu targetId trước khi hideModal xóa nó
+                    hideLogoutModal(); // Ẩn modal và trả focus
+                    if (targetId) {
+                        // Kích hoạt postback sau khi modal đã ẩn và focus đã trả về
+                        // (Trình duyệt sẽ chuyển trang nên việc trả focus có thể không thấy rõ)
+                        __doPostBack(targetId, '');
+                    }
+                });
+            }
+            // Đóng modal khi click bên ngoài (vào overlay)
+            if (logoutModal) {
+                logoutModal.addEventListener('click', function (event) {
+                    // Chỉ đóng nếu click trực tiếp vào div ngoài cùng (modal container)
+                    if (event.target === logoutModal) {
+                        hideLogoutModal();
+                    }
+                });
+            }
+            // *** End Upgraded Logout Confirmation Modal Logic ***
+        </script>
+    </form>
+</body>
+</html>
