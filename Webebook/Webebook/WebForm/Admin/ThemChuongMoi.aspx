@@ -1,4 +1,4 @@
-﻿<%@ Page Title="Thêm Chương Mới" Language="C#" MasterPageFile="~/WebForm/Admin/Admin.Master" AutoEventWireup="true" CodeBehind="ThemChuongMoi.aspx.cs" Inherits="Webebook.WebForm.Admin.ThemChuongMoi" %>
+<%@ Page Title="Thêm Chương Mới" Language="C#" MasterPageFile="~/WebForm/Admin/Admin.Master" AutoEventWireup="true" CodeBehind="ThemChuongMoi.aspx.cs" Inherits="Webebook.WebForm.Admin.ThemChuongMoi" %>
 <%@ OutputCache Duration="1" VaryByParam="none" Location="None" NoStore="true" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
@@ -10,34 +10,308 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.9.3/min/dropzone.min.js" defer></script>
 
     <style>
-        /* --- CSS cho Message Panel --- */
-        .message-panel { @apply mb-4 p-3 rounded-lg flex items-center text-sm; }
-        .message-success { @apply bg-green-100 border border-green-400 text-green-700; }
-        .message-error { @apply bg-red-100 border border-red-400 text-red-700; }
-        .message-panel i { @apply mr-2; }
-        /* --- CSS cho Dropzone --- */
-        .dropzone { @apply border-2 border-dashed border-gray-300 rounded-lg p-6 text-center bg-gray-50 hover:bg-gray-100 transition-colors cursor-pointer min-h-[100px]; }
-        .dropzone .dz-message { @apply text-gray-500 font-medium m-0; }
-        /* --- CSS cho Preview Items --- */
-        #dropzonePreviewContainer { @apply mt-4 space-y-2 max-h-[400px] overflow-y-auto border border-dashed border-gray-300 p-2 rounded-lg min-h-[100px] bg-gray-50; }
-        .dropzone .dz-preview { @apply flex items-center p-3 mb-2 bg-white border border-gray-200 rounded-md shadow-sm relative cursor-grab; min-height: 90px; }
-        .dropzone .dz-preview .dz-image { @apply w-20 h-20 rounded border border-gray-200 flex-shrink-0 bg-gray-100 flex items-center justify-center; }
-        .dropzone .dz-preview .dz-image img { @apply object-contain w-full h-full; }
-        .dropzone .dz-preview .dz-details { @apply ml-4 flex-1 text-left overflow-hidden; }
-        .dropzone .dz-preview .dz-filename { @apply font-medium text-sm block truncate; }
-        .dropzone .dz-preview .dz-size { @apply text-xs text-gray-500 block; }
-        .dropzone .dz-preview .dz-progress { @apply h-1 bg-gray-200 rounded mt-1 overflow-hidden w-full absolute bottom-1 left-3 right-3; }
-        .dropzone .dz-preview .dz-progress .dz-upload { @apply bg-blue-500 h-full block transition-width duration-300 ease-linear; }
-        .dropzone .dz-preview .dz-error-message { @apply text-red-600 text-xs mt-1 font-medium block; max-height: 5em; overflow: hidden;}
-        .dropzone .dz-preview .dz-remove { @apply absolute top-1 right-1 bg-red-500 text-white rounded-full w-5 h-5 text-xs font-bold flex items-center justify-center opacity-70 hover:opacity-100 transition-opacity; text-decoration: none; z-index: 10; }
-        .dropzone .dz-preview.dz-error .dz-error-mark, .dropzone .dz-preview.dz-success .dz-success-mark { @apply absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 opacity-0 transition-opacity; font-size: 2rem; display: block; }
-         .dropzone .dz-preview.dz-success .dz-success-mark { @apply text-green-500; opacity: 1;}
-         .dropzone .dz-preview.dz-error .dz-error-mark { @apply text-red-500; opacity:1;}
-        /* --- SortableJS Styling --- */
-        .dropzone .dz-preview.sortable-ghost { @apply opacity-40 bg-blue-100 border-blue-300; }
-        .dropzone .dz-preview.sortable-chosen { @apply shadow-lg ring-2 ring-offset-1 ring-blue-500; }
-        /* --- Loading Spinner --- */
-        .loading-spinner::after { content: ''; @apply inline-block w-4 h-4 border-2 border-t-transparent border-white rounded-full animate-spin ml-2; }
+/* --- CSS cho Message Panel --- */
+
+.message-panel {
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  border-radius: 0.5rem;
+  padding: 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.message-success {
+  border-width: 1px;
+  --tw-border-opacity: 1;
+  border-color: rgb(74 222 128 / var(--tw-border-opacity, 1));
+  --tw-bg-opacity: 1;
+  background-color: rgb(220 252 231 / var(--tw-bg-opacity, 1));
+  --tw-text-opacity: 1;
+  color: rgb(21 128 61 / var(--tw-text-opacity, 1));
+}
+
+.message-error {
+  border-width: 1px;
+  --tw-border-opacity: 1;
+  border-color: rgb(248 113 113 / var(--tw-border-opacity, 1));
+  --tw-bg-opacity: 1;
+  background-color: rgb(254 226 226 / var(--tw-bg-opacity, 1));
+  --tw-text-opacity: 1;
+  color: rgb(185 28 28 / var(--tw-text-opacity, 1));
+}
+
+.message-panel i {
+  margin-right: 0.5rem;
+}
+
+/* --- CSS cho Dropzone --- */
+
+.dropzone {
+  min-height: 100px;
+  cursor: pointer;
+  border-radius: 0.5rem;
+  border-width: 2px;
+  border-style: dashed;
+  --tw-border-opacity: 1;
+  border-color: rgb(209 213 219 / var(--tw-border-opacity, 1));
+  --tw-bg-opacity: 1;
+  background-color: rgb(249 250 251 / var(--tw-bg-opacity, 1));
+  padding: 1.5rem;
+  text-align: center;
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+
+.dropzone:hover {
+  --tw-bg-opacity: 1;
+  background-color: rgb(243 244 246 / var(--tw-bg-opacity, 1));
+}
+
+.dropzone .dz-message {
+  margin: 0px;
+  font-weight: 500;
+  --tw-text-opacity: 1;
+  color: rgb(107 114 128 / var(--tw-text-opacity, 1));
+}
+
+/* --- CSS cho Preview Items --- */
+
+#dropzonePreviewContainer {
+  margin-top: 1rem;
+  max-height: 400px;
+  min-height: 100px;
+}
+
+#dropzonePreviewContainer > :not([hidden]) ~ :not([hidden]) {
+  --tw-space-y-reverse: 0;
+  margin-top: calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));
+  margin-bottom: calc(0.5rem * var(--tw-space-y-reverse));
+}
+
+#dropzonePreviewContainer {
+  overflow-y: auto;
+  border-radius: 0.5rem;
+  border-width: 1px;
+  border-style: dashed;
+  --tw-border-opacity: 1;
+  border-color: rgb(209 213 219 / var(--tw-border-opacity, 1));
+  --tw-bg-opacity: 1;
+  background-color: rgb(249 250 251 / var(--tw-bg-opacity, 1));
+  padding: 0.5rem;
+}
+
+.dropzone .dz-preview {
+  position: relative;
+  margin-bottom: 0.5rem;
+  display: flex;
+  cursor: grab;
+  align-items: center;
+  border-radius: 0.375rem;
+  border-width: 1px;
+  --tw-border-opacity: 1;
+  border-color: rgb(229 231 235 / var(--tw-border-opacity, 1));
+  --tw-bg-opacity: 1;
+  background-color: rgb(255 255 255 / var(--tw-bg-opacity, 1));
+  padding: 0.75rem;
+  --tw-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --tw-shadow-colored: 0 1px 2px 0 var(--tw-shadow-color);
+  box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+  min-height: 90px;
+}
+
+.dropzone .dz-preview .dz-image {
+  display: flex;
+  height: 5rem;
+  width: 5rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.25rem;
+  border-width: 1px;
+  --tw-border-opacity: 1;
+  border-color: rgb(229 231 235 / var(--tw-border-opacity, 1));
+  --tw-bg-opacity: 1;
+  background-color: rgb(243 244 246 / var(--tw-bg-opacity, 1));
+}
+
+.dropzone .dz-preview .dz-image img {
+  height: 100%;
+  width: 100%;
+  -o-object-fit: contain;
+     object-fit: contain;
+}
+
+.dropzone .dz-preview .dz-details {
+  margin-left: 1rem;
+  flex: 1 1 0%;
+  overflow: hidden;
+  text-align: left;
+}
+
+.dropzone .dz-preview .dz-filename {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+}
+
+.dropzone .dz-preview .dz-size {
+  display: block;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  --tw-text-opacity: 1;
+  color: rgb(107 114 128 / var(--tw-text-opacity, 1));
+}
+
+.dropzone .dz-preview .dz-progress {
+  position: absolute;
+  bottom: 0.25rem;
+  left: 0.75rem;
+  right: 0.75rem;
+  margin-top: 0.25rem;
+  height: 0.25rem;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 0.25rem;
+  --tw-bg-opacity: 1;
+  background-color: rgb(229 231 235 / var(--tw-bg-opacity, 1));
+}
+
+.dropzone .dz-preview .dz-progress .dz-upload {
+  display: block;
+  height: 100%;
+  --tw-bg-opacity: 1;
+  background-color: rgb(59 130 246 / var(--tw-bg-opacity, 1));
+  transition-property: width;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 300ms;
+  transition-timing-function: linear;
+}
+
+.dropzone .dz-preview .dz-error-message {
+  margin-top: 0.25rem;
+  display: block;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 500;
+  --tw-text-opacity: 1;
+  color: rgb(220 38 38 / var(--tw-text-opacity, 1));
+  max-height: 5em;
+  overflow: hidden;
+}
+
+.dropzone .dz-preview .dz-remove {
+  position: absolute;
+  top: 0.25rem;
+  right: 0.25rem;
+  display: flex;
+  height: 1.25rem;
+  width: 1.25rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  --tw-bg-opacity: 1;
+  background-color: rgb(239 68 68 / var(--tw-bg-opacity, 1));
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 700;
+  --tw-text-opacity: 1;
+  color: rgb(255 255 255 / var(--tw-text-opacity, 1));
+  opacity: 0.7;
+  transition-property: opacity;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+
+.dropzone .dz-preview .dz-remove:hover {
+  opacity: 1;
+}
+
+.dropzone .dz-preview .dz-remove {
+  text-decoration: none;
+  z-index: 10;
+}
+
+.dropzone .dz-preview.dz-error .dz-error-mark, .dropzone .dz-preview.dz-success .dz-success-mark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  --tw-translate-x: -50%;
+  --tw-translate-y: -50%;
+  transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
+  opacity: 0;
+  transition-property: opacity;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+  font-size: 2rem;
+  display: block;
+}
+
+.dropzone .dz-preview.dz-success .dz-success-mark {
+  --tw-text-opacity: 1;
+  color: rgb(34 197 94 / var(--tw-text-opacity, 1));
+  opacity: 1;
+}
+
+.dropzone .dz-preview.dz-error .dz-error-mark {
+  --tw-text-opacity: 1;
+  color: rgb(239 68 68 / var(--tw-text-opacity, 1));
+  opacity:1;
+}
+
+/* --- SortableJS Styling --- */
+
+.dropzone .dz-preview.sortable-ghost {
+  --tw-border-opacity: 1;
+  border-color: rgb(147 197 253 / var(--tw-border-opacity, 1));
+  --tw-bg-opacity: 1;
+  background-color: rgb(219 234 254 / var(--tw-bg-opacity, 1));
+  opacity: 0.4;
+}
+
+.dropzone .dz-preview.sortable-chosen {
+  --tw-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --tw-shadow-colored: 0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);
+  box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+  --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
+  --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);
+  box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
+  --tw-ring-opacity: 1;
+  --tw-ring-color: rgb(59 130 246 / var(--tw-ring-opacity, 1));
+  --tw-ring-offset-width: 1px;
+}
+
+/* --- Loading Spinner --- */
+
+.loading-spinner::after {
+  content: '';
+  margin-left: 0.5rem;
+  display: inline-block;
+  height: 1rem;
+  width: 1rem;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.loading-spinner::after {
+  animation: spin 1s linear infinite;
+  border-radius: 9999px;
+  border-width: 2px;
+  --tw-border-opacity: 1;
+  border-color: rgb(255 255 255 / var(--tw-border-opacity, 1));
+  border-top-color: transparent;
+}
+
     </style>
 </asp:Content>
 

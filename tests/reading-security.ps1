@@ -1,4 +1,4 @@
-param([int]$Port = 5193)
+param([int]$Port = 5193, [switch]$Visual)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Web, System.Drawing, System.Net.Http
 $workspacePath = Split-Path $PSScriptRoot -Parent
@@ -289,6 +289,27 @@ SET IDENTITY_INSERT Sach OFF;
     $reply=Request '/WebForm/Admin/SuaNoiDungChuong.aspx?id=402' $admin
     [IO.File]::WriteAllText((Join-Path $testRoot 'admin-editor-response.html'),$reply.Text)
     Assert ($reply.Status -eq 200 -and $reply.Text.Contains('ReadContent.ashx')) 'Admin chapter editor previews use the protected image endpoint'
+    # A former text chapter must become Image when the administrator adds comic pages.
+    [void](Query $testBuilder.ConnectionString "SET IDENTITY_INSERT NoiDungSach ON; INSERT INTO NoiDungSach (IDNoiDung,IDSach,SoChuong,TenChuong,LoaiNoiDung,NgayTao) VALUES (408,202,3,'Converted','Text',GETDATE()); SET IDENTITY_INSERT NoiDungSach OFF;")
+    $uploadDirectory = Join-Path $testApp 'Uploads\Temp'
+    [void][IO.Directory]::CreateDirectory($uploadDirectory)
+    Copy-Item -LiteralPath (Join-Path $testApp 'BookContent\fixture.png') -Destination (Join-Path $uploadDirectory 'conversion.png')
+    $editor = Request '/WebForm/Admin/SuaNoiDungChuong.aspx?id=408' $admin
+    $form = FormValues $editor.Text
+    foreach ($field in @('hfComicImageOrder','btnSaveNoiDung')) {
+        $name = [regex]::Match($editor.Text, ('name="([^"]*' + $field + ')"')).Groups[1].Value
+        if (!$name) { throw "Comic editor control missing: $field" }
+        $form[$name] = if ($field -eq 'hfComicImageOrder') { 'conversion.png' } else { 'Save' }
+    }
+    $saved = Request '/WebForm/Admin/SuaNoiDungChuong.aspx?id=408' $admin 'POST' (EncodeForm $form)
+    $converted = Query $testBuilder.ConnectionString 'SELECT LoaiNoiDung FROM NoiDungSach WHERE IDNoiDung=408'
+    Assert ($converted.Tables[0].Rows[0].LoaiNoiDung -eq 'Image') 'Saving comic pages updates the former text chapter content type'
+    $reply = Request '/Handlers/ReadContent.ashx?chapterId=408&page=0' $buyer
+    Assert ($reply.Status -eq 200 -and $reply.Type -eq 'image/png') 'Uploaded page on a converted text chapter renders for its buyer'
+    if ($Visual) {
+        & node (Join-Path $workspacePath 'scripts/verify-reader-ui.cjs') "http://localhost:$Port" (Join-Path $testRoot 'visual')
+        Assert ($LASTEXITCODE -eq 0) 'Desktop and mobile comic editor and payment controls render visibly'
+    }
     $reply=Request '/WebForm/Admin/SuaNoiDungSach.aspx?id=201' $admin
     Assert ($reply.Status -eq 200 -and $reply.Text.Contains('Inline') -and !$reply.Text.Contains('DataColumn')) 'Admin text chapters render without the missing NoiDungText column error'
     $reply=Request '/Handlers/ReadContent.ashx?chapterId=404&page=0' $buyer

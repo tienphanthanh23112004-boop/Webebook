@@ -1,4 +1,4 @@
-﻿<%@ Page Title="Sửa Nội Dung Chương" Language="C#" MasterPageFile="~/WebForm/Admin/Admin.Master" AutoEventWireup="true" CodeBehind="SuaNoiDungChuong.aspx.cs" Inherits="Webebook.WebForm.Admin.SuaNoiDungChuong" %>
+<%@ Page Title="Sửa Nội Dung Chương" Language="C#" MasterPageFile="~/WebForm/Admin/Admin.Master" AutoEventWireup="true" CodeBehind="SuaNoiDungChuong.aspx.cs" Inherits="Webebook.WebForm.Admin.SuaNoiDungChuong" %>
 <%@ OutputCache Duration="1" VaryByParam="none" Location="None" NoStore="true" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
@@ -12,54 +12,582 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" /> <%-- Added Font Awesome --%>
 
     <style>
-        /* --- CSS Cơ bản --- */
-        .message-panel { @apply mb-4 p-3 rounded-lg flex items-center text-sm; }
-        .message-success { @apply bg-green-100 border border-green-400 text-green-700; }
-        .message-error { @apply bg-red-100 border border-red-400 text-red-700; }
-        .message-panel i { @apply mr-2; }
-        .validation-error { @apply text-red-600 text-xs mt-1 block; }
-        .form-label { @apply block text-sm font-medium text-gray-700 mb-1; }
-        .form-control { @apply w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150; }
-        .form-control[disabled], .form-control[readonly] { @apply bg-gray-100 cursor-not-allowed opacity-70; }
-        textarea.form-control { @apply min-h-[400px] /* Cao hơn */ resize-vertical font-mono text-sm; }
-        .file-input-styled { @apply w-full p-2 border border-gray-300 rounded-md file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:bg-indigo-500 file:text-white file:hover:bg-indigo-600 cursor-pointer text-sm text-gray-500; }
-        .btn-action { @apply inline-flex items-center justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-150 ease-in-out; }
-        /* --- Cập nhật màu nút --- */
-        .btn-primary { @apply text-white bg-blue-600 hover:bg-blue-700 focus:ring-blue-500; } /* Lưu Nội Dung */
-        .btn-secondary { @apply text-white bg-gray-500 hover:bg-gray-600 focus:ring-gray-500; } /* Hủy, Quay lại */
-        .btn-success { @apply text-white bg-green-600 hover:bg-green-700 focus:ring-green-500; } /* Lưu Tên */
-        .btn-sm { @apply px-3 py-1.5 text-xs; } /* Nút nhỏ */
-        .loading-spinner::after { content: ''; @apply inline-block w-4 h-4 border-2 border-t-transparent border-white rounded-full animate-spin ml-2; }
+/* --- CSS Cơ bản --- */
 
-        /* --- CSS Dropzone và Edit Comic --- */
-        #comicUploaderWrapper { @apply mb-4; }
-        #comicUploader.dropzone { @apply border-2 border-dashed border-blue-400 rounded-lg p-4 text-center bg-blue-50 hover:bg-blue-100 transition-colors cursor-pointer min-h-[80px] flex items-center justify-center; }
-        #comicUploader.dropzone .dz-message { @apply text-blue-700 font-medium text-sm; }
-        #comicUploader.dropzone .dz-message i { @apply mr-2; }
+.message-panel {
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  border-radius: 0.5rem;
+  padding: 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
 
-        #editComicImagesContainer { @apply mt-1 grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3 /* Tăng Gap */ max-h-[60vh] overflow-y-auto border border-gray-200 p-3 rounded-lg min-h-[150px] bg-white shadow-inner; } /* Border thường */
-        #editComicImagesContainer:empty::before { content: 'Chưa có ảnh nào.'; @apply text-sm text-gray-500 italic block text-center py-10 w-full; }
+.message-success {
+  border-width: 1px;
+  --tw-border-opacity: 1;
+  border-color: rgb(74 222 128 / var(--tw-border-opacity, 1));
+  --tw-bg-opacity: 1;
+  background-color: rgb(220 252 231 / var(--tw-bg-opacity, 1));
+  --tw-text-opacity: 1;
+  color: rgb(21 128 61 / var(--tw-text-opacity, 1));
+}
 
-        /* Item ảnh */
-        .edit-comic-image-item { @apply flex flex-col items-center p-2 border bg-white rounded-lg shadow hover:shadow-md cursor-grab w-full; position: relative; transition: box-shadow 0.2s ease; aspect-ratio: 3 / 5; } /* Tăng chiều cao để chứa nút rõ hơn */
-        .edit-comic-image-item .edit-image-thumb { @apply w-full h-full flex-1 rounded-t border-b bg-gray-100 flex items-center justify-center overflow-hidden; } /* Ảnh chiếm phần lớn */
-        .edit-comic-image-item .edit-image-thumb img { @apply object-contain max-w-full max-h-full; }
-        .edit-comic-image-item .file-info-actions { @apply w-full p-1.5 bg-gray-50 rounded-b; } /* Phần chứa tên và nút */
-        .edit-comic-image-item .file-name-display { @apply text-[10px] leading-tight text-center text-gray-600 break-all h-6 overflow-hidden w-full; } /* 2 dòng tên file */
-        .item-status-new .file-name-display::before { content: '\f058'; /* Icon check */ font-family: 'Font Awesome 6 Free'; @apply font-black text-green-500 mr-1 text-xs; }
-        .item-status-replaced .file-name-display::before { content: '\f044'; /* Icon edit */ font-family: 'Font Awesome 6 Free'; @apply font-black text-yellow-500 mr-1 text-xs; }
-        .edit-comic-image-item .image-actions { @apply flex justify-center space-x-4 w-full pt-1; } /* Nút luôn hiện */
-        .edit-comic-image-item .action-btn { @apply p-0.5 text-gray-500 hover:text-blue-600 cursor-pointer text-base border-0 bg-transparent transition-colors; }
-        .edit-comic-image-item .delete-btn { @apply hover:text-red-600 text-red-500; }
+.message-error {
+  border-width: 1px;
+  --tw-border-opacity: 1;
+  border-color: rgb(248 113 113 / var(--tw-border-opacity, 1));
+  --tw-bg-opacity: 1;
+  background-color: rgb(254 226 226 / var(--tw-bg-opacity, 1));
+  --tw-text-opacity: 1;
+  color: rgb(185 28 28 / var(--tw-text-opacity, 1));
+}
 
-        .sortable-ghost { @apply opacity-40 bg-blue-100 border-blue-300; }
-        .sortable-chosen { @apply shadow-lg ring-2 ring-offset-1 ring-blue-500; }
-        .hidden { display: none !important; }
+.message-panel i {
+  margin-right: 0.5rem;
+}
 
-         /* Style cho khu vực text truyện chữ */
-         #pnlNovelContent .novel-content-wrapper { @apply border rounded-md p-5 bg-gray-50 space-y-5; } /* Tăng padding, spacing */
-         #pnlExistingNovelFile { @apply p-3 bg-white border border-gray-300 rounded shadow-sm; }
-         #pnlExistingNovelFile .existing-file-link { @apply text-blue-600 hover:text-blue-800 hover:underline text-sm font-mono flex-1 truncate; }
+.validation-error {
+  margin-top: 0.25rem;
+  display: block;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  --tw-text-opacity: 1;
+  color: rgb(220 38 38 / var(--tw-text-opacity, 1));
+}
+
+.form-label {
+  margin-bottom: 0.25rem;
+  display: block;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+  --tw-text-opacity: 1;
+  color: rgb(55 65 81 / var(--tw-text-opacity, 1));
+}
+
+.form-control {
+  width: 100%;
+  border-radius: 0.375rem;
+  border-width: 1px;
+  --tw-border-opacity: 1;
+  border-color: rgb(209 213 219 / var(--tw-border-opacity, 1));
+  padding: 0.5rem;
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+
+.form-control:focus {
+  --tw-border-opacity: 1;
+  border-color: rgb(59 130 246 / var(--tw-border-opacity, 1));
+  --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
+  --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);
+  box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
+  --tw-ring-opacity: 1;
+  --tw-ring-color: rgb(59 130 246 / var(--tw-ring-opacity, 1));
+}
+
+.form-control[disabled], .form-control[readonly] {
+  cursor: not-allowed;
+  --tw-bg-opacity: 1;
+  background-color: rgb(243 244 246 / var(--tw-bg-opacity, 1));
+  opacity: 0.7;
+}
+
+textarea.form-control {
+  min-height: 400px;
+  resize: vertical;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.file-input-styled {
+  width: 100%;
+  cursor: pointer;
+  border-radius: 0.375rem;
+  border-width: 1px;
+  --tw-border-opacity: 1;
+  border-color: rgb(209 213 219 / var(--tw-border-opacity, 1));
+  padding: 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  --tw-text-opacity: 1;
+  color: rgb(107 114 128 / var(--tw-text-opacity, 1));
+}
+
+.file-input-styled::file-selector-button {
+  margin-right: 1rem;
+  border-radius: 0.375rem;
+  border-width: 0px;
+  --tw-bg-opacity: 1;
+  background-color: rgb(99 102 241 / var(--tw-bg-opacity, 1));
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+  padding-left: 1rem;
+  padding-right: 1rem;
+  --tw-text-opacity: 1;
+  color: rgb(255 255 255 / var(--tw-text-opacity, 1));
+}
+
+.file-input-styled:hover::file-selector-button {
+  --tw-bg-opacity: 1;
+  background-color: rgb(79 70 229 / var(--tw-bg-opacity, 1));
+}
+
+.btn-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.375rem;
+  border-width: 1px;
+  border-color: transparent;
+  padding-left: 1rem;
+  padding-right: 1rem;
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+  --tw-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --tw-shadow-colored: 0 1px 2px 0 var(--tw-shadow-color);
+  box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+  transition-duration: 150ms;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.btn-action:focus {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
+  --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);
+  box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
+  --tw-ring-offset-width: 2px;
+}
+
+.btn-action:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* --- Cập nhật màu nút --- */
+
+.btn-primary {
+  --tw-bg-opacity: 1;
+  background-color: rgb(37 99 235 / var(--tw-bg-opacity, 1));
+  --tw-text-opacity: 1;
+  color: rgb(255 255 255 / var(--tw-text-opacity, 1));
+}
+
+.btn-primary:hover {
+  --tw-bg-opacity: 1;
+  background-color: rgb(29 78 216 / var(--tw-bg-opacity, 1));
+}
+
+.btn-primary:focus {
+  --tw-ring-opacity: 1;
+  --tw-ring-color: rgb(59 130 246 / var(--tw-ring-opacity, 1));
+}
+
+/* Lưu Nội Dung */
+
+.btn-secondary {
+  --tw-bg-opacity: 1;
+  background-color: rgb(107 114 128 / var(--tw-bg-opacity, 1));
+  --tw-text-opacity: 1;
+  color: rgb(255 255 255 / var(--tw-text-opacity, 1));
+}
+
+.btn-secondary:hover {
+  --tw-bg-opacity: 1;
+  background-color: rgb(75 85 99 / var(--tw-bg-opacity, 1));
+}
+
+.btn-secondary:focus {
+  --tw-ring-opacity: 1;
+  --tw-ring-color: rgb(107 114 128 / var(--tw-ring-opacity, 1));
+}
+
+/* Hủy, Quay lại */
+
+.btn-success {
+  --tw-bg-opacity: 1;
+  background-color: rgb(22 163 74 / var(--tw-bg-opacity, 1));
+  --tw-text-opacity: 1;
+  color: rgb(255 255 255 / var(--tw-text-opacity, 1));
+}
+
+.btn-success:hover {
+  --tw-bg-opacity: 1;
+  background-color: rgb(21 128 61 / var(--tw-bg-opacity, 1));
+}
+
+.btn-success:focus {
+  --tw-ring-opacity: 1;
+  --tw-ring-color: rgb(34 197 94 / var(--tw-ring-opacity, 1));
+}
+
+/* Lưu Tên */
+
+.btn-sm {
+  padding-left: 0.75rem;
+  padding-right: 0.75rem;
+  padding-top: 0.375rem;
+  padding-bottom: 0.375rem;
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+
+/* Nút nhỏ */
+
+.loading-spinner::after {
+  content: '';
+  margin-left: 0.5rem;
+  display: inline-block;
+  height: 1rem;
+  width: 1rem;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.loading-spinner::after {
+  animation: spin 1s linear infinite;
+  border-radius: 9999px;
+  border-width: 2px;
+  --tw-border-opacity: 1;
+  border-color: rgb(255 255 255 / var(--tw-border-opacity, 1));
+  border-top-color: transparent;
+}
+
+/* --- CSS Dropzone và Edit Comic --- */
+
+#comicUploaderWrapper {
+  margin-bottom: 1rem;
+}
+
+#comicUploader.dropzone {
+  display: flex;
+  min-height: 80px;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.5rem;
+  border-width: 2px;
+  border-style: dashed;
+  --tw-border-opacity: 1;
+  border-color: rgb(96 165 250 / var(--tw-border-opacity, 1));
+  --tw-bg-opacity: 1;
+  background-color: rgb(239 246 255 / var(--tw-bg-opacity, 1));
+  padding: 1rem;
+  text-align: center;
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+
+#comicUploader.dropzone:hover {
+  --tw-bg-opacity: 1;
+  background-color: rgb(219 234 254 / var(--tw-bg-opacity, 1));
+}
+
+#comicUploader.dropzone .dz-message {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+  --tw-text-opacity: 1;
+  color: rgb(29 78 216 / var(--tw-text-opacity, 1));
+}
+
+#comicUploader.dropzone .dz-message i {
+  margin-right: 0.5rem;
+}
+
+#editComicImagesContainer {
+  margin-top: 0.25rem;
+  display: grid;
+  max-height: 60vh;
+  min-height: 150px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  overflow-y: auto;
+  border-radius: 0.5rem;
+  border-width: 1px;
+  --tw-border-opacity: 1;
+  border-color: rgb(229 231 235 / var(--tw-border-opacity, 1));
+  --tw-bg-opacity: 1;
+  background-color: rgb(255 255 255 / var(--tw-bg-opacity, 1));
+  padding: 0.75rem;
+  --tw-shadow: inset 0 2px 4px 0 rgb(0 0 0 / 0.05);
+  --tw-shadow-colored: inset 0 2px 4px 0 var(--tw-shadow-color);
+  box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+}
+
+@media (min-width: 640px) {
+  #editComicImagesContainer {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 768px) {
+  #editComicImagesContainer {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  #editComicImagesContainer {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+/* Border thường */
+
+#editComicImagesContainer:empty::before {
+  content: 'Chưa có ảnh nào.';
+  display: block;
+  width: 100%;
+  padding-top: 2.5rem;
+  padding-bottom: 2.5rem;
+  text-align: center;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-style: italic;
+  --tw-text-opacity: 1;
+  color: rgb(107 114 128 / var(--tw-text-opacity, 1));
+}
+
+/* Item ảnh */
+
+.edit-comic-image-item {
+  display: flex;
+  width: 100%;
+  cursor: grab;
+  flex-direction: column;
+  align-items: center;
+  border-radius: 0.5rem;
+  border-width: 1px;
+  --tw-bg-opacity: 1;
+  background-color: rgb(255 255 255 / var(--tw-bg-opacity, 1));
+  padding: 0.5rem;
+  --tw-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --tw-shadow-colored: 0 1px 3px 0 var(--tw-shadow-color), 0 1px 2px -1px var(--tw-shadow-color);
+  box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+}
+
+.edit-comic-image-item:hover {
+  --tw-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --tw-shadow-colored: 0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);
+  box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+}
+
+.edit-comic-image-item {
+  position: relative;
+  transition: box-shadow 0.2s ease;
+  aspect-ratio: 3 / 5;
+}
+
+/* Tăng chiều cao để chứa nút rõ hơn */
+
+.edit-comic-image-item .edit-image-thumb {
+  display: flex;
+  height: 100%;
+  width: 100%;
+  flex: 1 1 0%;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-top-left-radius: 0.25rem;
+  border-top-right-radius: 0.25rem;
+  border-bottom-width: 1px;
+  --tw-bg-opacity: 1;
+  background-color: rgb(243 244 246 / var(--tw-bg-opacity, 1));
+}
+
+/* Ảnh chiếm phần lớn */
+
+.edit-comic-image-item .edit-image-thumb img {
+  max-height: 100%;
+  max-width: 100%;
+  -o-object-fit: contain;
+     object-fit: contain;
+}
+
+.edit-comic-image-item .file-info-actions {
+  width: 100%;
+  border-bottom-right-radius: 0.25rem;
+  border-bottom-left-radius: 0.25rem;
+  --tw-bg-opacity: 1;
+  background-color: rgb(249 250 251 / var(--tw-bg-opacity, 1));
+  padding: 0.375rem;
+}
+
+/* Phần chứa tên và nút */
+
+.edit-comic-image-item .file-name-display {
+  height: 1.5rem;
+  width: 100%;
+  overflow: hidden;
+  word-break: break-all;
+  text-align: center;
+  font-size: 10px;
+  line-height: 1.25;
+  --tw-text-opacity: 1;
+  color: rgb(75 85 99 / var(--tw-text-opacity, 1));
+}
+
+/* 2 dòng tên file */
+
+.item-status-new .file-name-display::before {
+  content: '\f058';
+  /* Icon check */
+  font-family: 'Font Awesome 6 Free';
+  margin-right: 0.25rem;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 900;
+  --tw-text-opacity: 1;
+  color: rgb(34 197 94 / var(--tw-text-opacity, 1));
+}
+
+.item-status-replaced .file-name-display::before {
+  content: '\f044';
+  /* Icon edit */
+  font-family: 'Font Awesome 6 Free';
+  margin-right: 0.25rem;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 900;
+  --tw-text-opacity: 1;
+  color: rgb(234 179 8 / var(--tw-text-opacity, 1));
+}
+
+.edit-comic-image-item .image-actions {
+  display: flex;
+  width: 100%;
+  justify-content: center;
+}
+
+.edit-comic-image-item .image-actions > :not([hidden]) ~ :not([hidden]) {
+  --tw-space-x-reverse: 0;
+  margin-right: calc(1rem * var(--tw-space-x-reverse));
+  margin-left: calc(1rem * calc(1 - var(--tw-space-x-reverse)));
+}
+
+.edit-comic-image-item .image-actions {
+  padding-top: 0.25rem;
+}
+
+/* Nút luôn hiện */
+
+.edit-comic-image-item .action-btn {
+  cursor: pointer;
+  border-width: 0px;
+  background-color: transparent;
+  padding: 0.125rem;
+  font-size: 1rem;
+  line-height: 1.5rem;
+  --tw-text-opacity: 1;
+  color: rgb(107 114 128 / var(--tw-text-opacity, 1));
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+
+.edit-comic-image-item .action-btn:hover {
+  --tw-text-opacity: 1;
+  color: rgb(37 99 235 / var(--tw-text-opacity, 1));
+}
+
+.edit-comic-image-item .delete-btn {
+  --tw-text-opacity: 1;
+  color: rgb(239 68 68 / var(--tw-text-opacity, 1));
+}
+
+.edit-comic-image-item .delete-btn:hover {
+  --tw-text-opacity: 1;
+  color: rgb(220 38 38 / var(--tw-text-opacity, 1));
+}
+
+.sortable-ghost {
+  --tw-border-opacity: 1;
+  border-color: rgb(147 197 253 / var(--tw-border-opacity, 1));
+  --tw-bg-opacity: 1;
+  background-color: rgb(219 234 254 / var(--tw-bg-opacity, 1));
+  opacity: 0.4;
+}
+
+.sortable-chosen {
+  --tw-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --tw-shadow-colored: 0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);
+  box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+  --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
+  --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);
+  box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
+  --tw-ring-opacity: 1;
+  --tw-ring-color: rgb(59 130 246 / var(--tw-ring-opacity, 1));
+  --tw-ring-offset-width: 1px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Style cho khu vực text truyện chữ */
+
+#pnlNovelContent .novel-content-wrapper > :not([hidden]) ~ :not([hidden]) {
+  --tw-space-y-reverse: 0;
+  margin-top: calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));
+  margin-bottom: calc(1.25rem * var(--tw-space-y-reverse));
+}
+
+#pnlNovelContent .novel-content-wrapper {
+  border-radius: 0.375rem;
+  border-width: 1px;
+  --tw-bg-opacity: 1;
+  background-color: rgb(249 250 251 / var(--tw-bg-opacity, 1));
+  padding: 1.25rem;
+}
+
+/* Tăng padding, spacing */
+
+#pnlExistingNovelFile {
+  border-radius: 0.25rem;
+  border-width: 1px;
+  --tw-border-opacity: 1;
+  border-color: rgb(209 213 219 / var(--tw-border-opacity, 1));
+  --tw-bg-opacity: 1;
+  background-color: rgb(255 255 255 / var(--tw-bg-opacity, 1));
+  padding: 0.75rem;
+  --tw-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --tw-shadow-colored: 0 1px 2px 0 var(--tw-shadow-color);
+  box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+}
+
+#pnlExistingNovelFile .existing-file-link {
+  flex: 1 1 0%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  --tw-text-opacity: 1;
+  color: rgb(37 99 235 / var(--tw-text-opacity, 1));
+}
+
+#pnlExistingNovelFile .existing-file-link:hover {
+  --tw-text-opacity: 1;
+  color: rgb(30 64 175 / var(--tw-text-opacity, 1));
+  text-decoration-line: underline;
+}
+
     </style>
 </asp:Content>
 

@@ -22,11 +22,11 @@
             <asp:Panel ID="pnlPaymentMethods" runat="server" Visible="false" CssClass="bg-white border border-gray-200 rounded-xl p-6">
                 <h2 class="text-xl font-bold mb-4">Xác nhận giao dịch</h2>
                 <asp:RadioButtonList ID="rblPaymentMethod" runat="server" CssClass="text-sm font-semibold" RepeatLayout="Flow">
-                    <asp:ListItem Value="Demo" Selected="True">Thanh toán mô phỏng</asp:ListItem>
+                    <asp:ListItem Value="Demo" Selected="True">Xác nhận thanh toán</asp:ListItem>
                 </asp:RadioButtonList>
-                <p class="text-sm text-gray-600 my-4">Không trừ tiền thật và không cần nhập thông tin thẻ. Đây là giao dịch demo để trải nghiệm mua và đọc sách.</p>
+                <p class="text-sm text-gray-600 my-4">Xác nhận đơn hàng để thêm sách vào tủ sách và bắt đầu đọc.</p>
                 <p class="text-sm text-gray-600 mb-5">Khi còn số lượng, hệ thống hoàn tất đơn, trừ 1 suất mỗi sách và thêm ngay vào tủ sách. Nếu một sách hết hàng, cả đơn sẽ không được thực hiện.</p>
-                <asp:Button ID="btnXacNhan" runat="server" Enabled="false" Text="Thanh toán mô phỏng &amp; nhận sách" OnClick="btnXacNhan_Click" CssClass="w-full px-4 py-3 rounded-lg bg-yellow-300 hover:bg-yellow-400 text-gray-900 font-bold cursor-pointer disabled:opacity-50" />
+                <asp:Button ID="btnXacNhan" runat="server" Enabled="false" Text="Thanh toán &amp; nhận sách" OnClick="btnXacNhan_Click" CssClass="w-full px-4 py-3 rounded-lg bg-yellow-300 hover:bg-yellow-400 text-gray-900 font-bold cursor-pointer disabled:opacity-50" />
             </asp:Panel>
         </div>
         <a href="<%: ResolveUrl("~/WebForm/User/giohang_user.aspx") %>" class="inline-block mt-7 text-sm text-blue-700"><i class="fas fa-arrow-left mr-2" aria-hidden="true"></i> Quay lại giỏ hàng</a>

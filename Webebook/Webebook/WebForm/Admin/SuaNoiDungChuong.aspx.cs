@@ -101,7 +101,7 @@ namespace Webebook.WebForm.Admin
                                 CurrentSachID = sachId; CurrentLoaiSach = loaiSach; CurrentSoChuong = soChuong; hfSachID.Value = sachId.ToString(); hfLoaiSach.Value = loaiSach; hfCurrentDuongDan.Value = currentDuongDan ?? ""; hfOriginalNovelText.Value = noiDungText ?? ""; hfOriginalTenChuong.Value = tenChuong ?? "";
                                 lblBookTitleContext.Text = HttpUtility.HtmlEncode(tenSach); lblSachIDContext.Text = sachId.ToString(); lblLoaiSachContext.Text = HttpUtility.HtmlEncode(loaiSach);
                                 txtSoChuong.Text = soChuong.ToString(); txtSoChuong.Enabled = false; txtSoChuong.CssClass += " bg-gray-100 cursor-not-allowed"; txtTenChuong.Text = tenChuong ?? "";
-                                SetPageTitle($"Sửa Chương {soChuong} - {HttpUtility.HtmlEncode(tenSach)}"); SetupFormForEdit(loaiSach, currentDuongDan, noiDungText); return true;
+                                SetPageTitle($"Sửa Chương {soChuong} - {tenSach}"); SetupFormForEdit(loaiSach, currentDuongDan, noiDungText); return true;
                             }
                             else { ShowMessage($"Không tìm thấy chương ID={idNoiDung}.", true); return false; }
                         }
@@ -242,12 +242,13 @@ namespace Webebook.WebForm.Admin
                     {
                         try
                         {
-                            // *** Chỉ UPDATE DuongDan và NgayTao ***
-                            string updateSql = "UPDATE NoiDungSach SET DuongDan = @DuongDan, NgayTao = GETDATE() WHERE IDNoiDung = @IDNoiDung";
+                            // Keep the reader's content type in sync when replacing text with images.
+                            string updateSql = "UPDATE NoiDungSach SET DuongDan = @DuongDan, LoaiNoiDung = @LoaiNoiDung, NgayTao = GETDATE() WHERE IDNoiDung = @IDNoiDung";
                             using (SqlCommand cmd = new SqlCommand(updateSql, con, transaction))
                             {
                                 cmd.Parameters.AddWithValue("@IDNoiDung", idNoiDung);
                                 cmd.Parameters.AddWithValue("@DuongDan", OrDBNull(updatedDuongDanDb));
+                                cmd.Parameters.AddWithValue("@LoaiNoiDung", loaiNoiDungDb);
                                 int rows = cmd.ExecuteNonQuery();
                                 if (rows > 0) { transaction.Commit(); Debug.WriteLine($"DB Content Update Success."); DeleteFilesSafe(originalFilesToDeletePhysically.Distinct(StringComparer.OrdinalIgnoreCase).ToList()); CleanUpTempFiles(processedTempFileNames); operationMessage = $"Cập nhật nội dung chương {soChuong} thành công!"; hfCurrentDuongDan.Value = updatedDuongDanDb ?? ""; /* Cập nhật hidden field sau thành công */ return true; }
                                 else { transaction.Rollback(); operationMessage = "Lỗi cập nhật CSDL."; DeleteFilesSafe(finalPathsCreatedOrMoved); return false; }

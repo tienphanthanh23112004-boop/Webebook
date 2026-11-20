@@ -9,6 +9,8 @@ Chạy trên Windows với .NET Framework 4.7.2, SQL Server/LocalDB từ cấu h
 ```powershell
 & 'C:/Program Files/Microsoft Visual Studio/18/Community/MSBuild/Current/Bin/MSBuild.exe' Webebook/Webebook.sln /t:Build /p:Configuration=Debug /verbosity:minimal
 powershell -NoProfile -ExecutionPolicy Bypass -File tests/reading-security.ps1
+# Kiểm tra thêm giao diện sửa chương và thanh toán bằng Edge ở 1440px và 390px:
+powershell -NoProfile -ExecutionPolicy Bypass -File tests/reading-security.ps1 -Visual
 ```
 
 Có thể đổi cổng bằng `-Port 5194`. Script sao chép cấu trúc bảng vào database `WebebookSecurity_<GUID>`, tạo dữ liệu giả, chạy một bản ứng dụng riêng trên IIS Express, đăng nhập qua form thật và gửi yêu cầu HTTP. Không sao chép dữ liệu người dùng, đơn hàng hoặc nội dung thật vào database kiểm thử; không ghi vào database gốc.

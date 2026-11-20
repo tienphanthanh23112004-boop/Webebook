@@ -39,7 +39,7 @@
         /* Thêm CSS tùy chỉnh nếu cần */
         body { font-family: 'Inter', sans-serif; /* Ví dụ font */ }
     </style>
-    <link href="<%: ResolveUrl("~/Content/Styles/redesign.css?v=20261116-2") %>" rel="stylesheet" type="text/css" />
+    <link href="<%: ResolveUrl("~/Content/Styles/redesign.css?v=20261120-1") %>" rel="stylesheet" type="text/css" />
     <link href="<%: ResolveUrl("~/Content/Styles/commerce.css?v=20261116-4") %>" rel="stylesheet" type="text/css" />
 </head>
 <body class="storefront-shell bg-gray-100">

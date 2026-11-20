@@ -73,7 +73,7 @@ namespace Webebook.WebForm.Admin
                 }
             }
             CurrentLoaiSach = loaiSach; hfLoaiSach.Value = CurrentLoaiSach; lblPageModeTitle.Text = "Thêm Chương Mới"; lblBookTitleContext.Text = HttpUtility.HtmlEncode(tenSach); lblSachIDContext.Text = sachId.ToString(); lblLoaiSachContext.Text = HttpUtility.HtmlEncode(CurrentLoaiSach);
-            SetPageTitle($"Thêm Chương Mới - {HttpUtility.HtmlEncode(tenSach)}"); PrepareFormForAdd(sachId); SetupContentPanels(CurrentLoaiSach); SetupValidatorsBasedOnBookType(CurrentLoaiSach);
+            SetPageTitle($"Thêm Chương Mới - {tenSach}"); PrepareFormForAdd(sachId); SetupContentPanels(CurrentLoaiSach); SetupValidatorsBasedOnBookType(CurrentLoaiSach);
             return true;
         }
         private void PrepareFormForAdd(int sachId)

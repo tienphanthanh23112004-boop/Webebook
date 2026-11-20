@@ -110,7 +110,7 @@ namespace Webebook.WebForm.User
                 ShowMessage("Yêu cầu đã được xử lý hoặc hết hạn. Vui lòng mở tủ sách hoặc tải lại trang.", true);
                 return;
             }
-            if (rblPaymentMethod.SelectedValue != "Demo") { ShowMessage("Vui lòng chọn thanh toán mô phỏng.", true); return; }
+            if (rblPaymentMethod.SelectedValue != "Demo") { ShowMessage("Vui lòng chọn phương thức thanh toán.", true); return; }
             int orderId;
             try
             {

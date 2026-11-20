@@ -93,7 +93,7 @@
         }
         /* --- Kết thúc CSS Transitions --- */
     </style>
-    <link href="<%: ResolveUrl("~/Content/Styles/redesign.css?v=20261116-2") %>" rel="stylesheet" type="text/css" />
+    <link href="<%: ResolveUrl("~/Content/Styles/redesign.css?v=20261120-1") %>" rel="stylesheet" type="text/css" />
     <link href="<%: ResolveUrl("~/Content/Styles/commerce.css?v=20261116-4") %>" rel="stylesheet" type="text/css" />
 </head>
 <body class="member-shell bg-gray-100">

@@ -591,3 +591,20 @@ body.admin-shell > form > footer {
         animation-duration: 0.01ms !important;
     }
 }
+
+/* Readable controls, including long Vietnamese labels on narrow cards. */
+:is(body.storefront-shell, body.member-shell, body.admin-shell) main :is(input[type="submit"], input[type="button"], button, .btn, .btn-action, .read-button) {
+    max-width: 100%; min-height: 44px; height: auto; line-height: 1.5;
+    padding: 10px 16px; white-space: normal; overflow-wrap: anywhere;
+}
+:is(body.storefront-shell, body.member-shell, body.admin-shell) main :is(input[type="submit"], input[type="button"]) {
+    white-space: pre-wrap;
+}
+:is(body.storefront-shell, body.member-shell, body.admin-shell) main :is(.btn-primary, .btn-success) { color: #fff; }
+body.member-shell .book-card-shelf .read-button { display: flex; align-items: center; justify-content: center; gap: 6px; }
+body.member-shell .book-card-shelf .read-button i { flex-shrink: 0; }
+body.member-shell .book-cover-link { flex-shrink: 0; }
+body.admin-shell main .edit-comic-image-item .action-btn { min-height: 36px; padding: 4px 8px; }
+@media (max-width: 600px) {
+    body.admin-shell #editComicImagesContainer { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

@@ -39,7 +39,7 @@ namespace Webebook.WebForm.User
                     cmd.Parameters.AddWithValue("@UserId", userId);
                     con.Open();
                     if (Convert.ToInt32(cmd.ExecuteScalar()) == 1)
-                        ShowMessage("Thanh toán mô phỏng thành công — không trừ tiền thật. Sách đã có trong tủ sách, bạn có thể đọc ngay.", false);
+                        ShowMessage("Thanh toán thành công. Sách đã có trong tủ sách, bạn có thể đọc ngay.", false);
                 }
             }
         }

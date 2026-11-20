@@ -53,13 +53,13 @@
 
         /* Kiểu cho liên kết đang hoạt động (áp dụng bằng JS) */
         .sidebar-link-active {
-            background-color: theme('colors.sky.700'); /* Màu sky-700 của Tailwind */
-            color: theme('colors.white');
+            background-color: #0369a1; /* Màu sky-700 của Tailwind */
+            color: #fff;
             font-weight: 600; /* Chữ bán đậm */
-            box-shadow: inset 3px 0 0 0 theme('colors.sky.400'); /* Vạch chỉ thị bên trái */
+            box-shadow: inset 3px 0 0 0 #38bdf8; /* Vạch chỉ thị bên trái */
         }
          .sidebar-link-active:hover {
-             background-color: theme('colors.sky.600'); /* Màu nhạt hơn một chút khi hover lúc đang active */
+             background-color: #0284c7; /* Màu nhạt hơn một chút khi hover lúc đang active */
          }
 
 
@@ -82,21 +82,21 @@
             font-family: inherit; /* Sử dụng font của trang web */
         }
         .swal2-confirm {
-             background-color: theme('colors.red.600') !important; /* Màu red-600 */
+             background-color: #dc2626 !important; /* Màu red-600 */
         }
          .swal2-confirm:hover {
-             background-color: theme('colors.red.700') !important; /* Màu red-700 */
+             background-color: #b91c1c !important; /* Màu red-700 */
          }
          .swal2-cancel {
-             background-color: theme('colors.gray.500') !important; /* Màu gray-500 */
+             background-color: #6b7280 !important; /* Màu gray-500 */
          }
          .swal2-cancel:hover {
-             background-color: theme('colors.gray.600') !important; /* Màu gray-600 */
+             background-color: #4b5563 !important; /* Màu gray-600 */
          }
     </style>
     <%-- Placeholder cho các thẻ head bổ sung từ trang con --%>
     <asp:ContentPlaceHolder ID="head" runat="server" />
-    <link href="<%: ResolveUrl("~/Content/Styles/redesign.css") %>" rel="stylesheet" type="text/css" />
+    <link href="<%: ResolveUrl("~/Content/Styles/redesign.css?v=20261120-1") %>" rel="stylesheet" type="text/css" />
 </head>
 <body class="admin-shell bg-gray-100 antialiased">
     <%-- Form chính bao bọc toàn bộ nội dung trang --%>

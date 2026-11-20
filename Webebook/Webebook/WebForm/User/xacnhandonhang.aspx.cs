@@ -82,7 +82,7 @@ namespace Webebook.WebForm.User
                                 bool completed = string.Equals(Convert.ToString(reader["TrangThaiThanhToan"]), "Completed", StringComparison.OrdinalIgnoreCase);
                                 bool demo = string.Equals(Convert.ToString(reader["PhuongThucThanhToan"]), "Demo", StringComparison.OrdinalIgnoreCase);
                                 ConfirmationHeading = completed ? "Sách đã sẵn sàng để đọc" : "Đơn hàng chưa hoàn tất thanh toán";
-                                ConfirmationSummary = completed ? (demo ? "Thanh toán mô phỏng thành công. Không trừ tiền thật." : "Đơn hàng đã được xác nhận thanh toán.") : "Chưa có quyền đọc từ đơn hàng này. Vui lòng kiểm tra lịch sử giao dịch.";
+                                ConfirmationSummary = completed ? (demo ? "Thanh toán thành công." : "Đơn hàng đã được xác nhận thanh toán.") : "Chưa có quyền đọc từ đơn hàng này. Vui lòng kiểm tra lịch sử giao dịch.";
                                 ConfirmationNextStep = completed ? "Sách đã có trong tủ sách. Bạn có thể mở và đọc ngay." : "Đơn hàng cũ chưa hoàn tất cần được đối soát hoặc hủy; không tự cấp quyền đọc.";
                                 if (completed)
                                 {
@@ -117,7 +117,7 @@ namespace Webebook.WebForm.User
             switch (paymentMethodCode?.ToUpper()) // Thêm kiểm tra null và ToUpper cho chắc chắn
             {
                 case "DEMO":
-                    return "Thanh toán mô phỏng — không trừ tiền thật";
+                    return "Xác nhận thanh toán";
                 case "BANK":
                     return "Chuyển khoản ngân hàng";
                 case "CARD":
