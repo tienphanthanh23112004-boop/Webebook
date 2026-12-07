@@ -50,12 +50,13 @@ namespace Webebook.WebForm.VangLai
         /// Chỉ lấy các trường công khai và kiểm tra tài khoản có đang hoạt động ('Active').
         /// </summary>
         /// <param name="memberId">ID của thành viên cần xem hồ sơ.</param>
+        protected int ReadCount, ReviewCount;
         private void LoadMemberInfo(int memberId)
         {
             using (SqlConnection con = new SqlConnection(connectionString))
             {
                 // Câu lệnh SQL chỉ chọn các cột cần thiết cho hồ sơ công khai
-                string query = @"SELECT Username, Ten, AnhNen
+                string query = @"SELECT Username, Ten, AnhNen, (SELECT COUNT(*) FROM TuSach t WHERE t.IDNguoiDung=@MemberId AND t.ViTriDoc IS NOT NULL AND t.ViTriDoc NOT IN ('','0') AND EXISTS(SELECT 1 FROM DonHang h JOIN ChiTietDonHang d ON d.IDDonHang=h.IDDonHang WHERE h.IDNguoiDung=@MemberId AND d.IDSach=t.IDSach AND h.TrangThaiThanhToan='Completed')) ReadCount, (SELECT COUNT(*) FROM DanhGiaSach WHERE IDNguoiDung=@MemberId) ReviewCount
                                  FROM NguoiDung
                                  WHERE IDNguoiDung = @MemberId AND TrangThai = 'Active'"; // Chỉ lấy user đang hoạt động
 
@@ -72,6 +73,7 @@ namespace Webebook.WebForm.VangLai
                             if (reader.Read()) // Nếu tìm thấy bản ghi khớp
                             {
                                 // Đọc dữ liệu từ reader, kiểm tra DBNull cho các trường có thể null
+                                ReadCount=Convert.ToInt32(reader["ReadCount"]); ReviewCount=Convert.ToInt32(reader["ReviewCount"]);
                                 string dbTen = reader["Ten"] != DBNull.Value ? reader["Ten"].ToString() : null;
                                 string dbUsername = reader["Username"].ToString(); // Username không được null
                                 object dbAnhNen = reader["AnhNen"]; // Đọc dữ liệu ảnh dưới dạng object

@@ -47,7 +47,7 @@
     </style>
 </asp:Content>
 
-<asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
+<asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="server"><a class="inline-block bg-white border rounded px-4 py-2 my-3 text-blue-700" target="_blank" rel="noopener" href="<%: ResolveUrl("~/Handlers/BookPreview.ashx?id=") + Request.QueryString["IDSach"] %>">Xem thử nội dung</a>
     <div class="container mx-auto px-4 py-6 md:py-8">
         <asp:Label ID="lblMessage" runat="server" EnableViewState="false" Visible="false"></asp:Label>
 
@@ -87,6 +87,10 @@
                                 <i class="fas fa-shopping-bag mr-1.5"></i> Mua Ngay
                             </asp:HyperLink>
                         </div>
+                    </div>
+                    <div class="mb-6 rounded-lg border border-sky-200 bg-sky-50 px-4 py-3 text-xs sm:text-sm text-sky-900">
+                        <i class="fas fa-truck mr-1.5 text-sky-600"></i>
+                        <strong>Mua sách giấy tặng kèm bản đọc online:</strong> Đọc trực tuyến ngay trên web (tiện lợi khi quên mang sách) và được giao sách tận nơi miễn phí.
                     </div>
                      <%-- Phần Mô tả --%>
                       <div class="mt-auto border-t border-gray-200 pt-5">

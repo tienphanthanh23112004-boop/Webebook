@@ -1,5 +1,6 @@
 ﻿<%@ Page Title="Trang Chủ Của Bạn" Language="C#" MasterPageFile="~/WebForm/User/User.Master" AutoEventWireup="true" CodeBehind="usertrangchu.aspx.cs" Inherits="Webebook.WebForm.User.usertrangchu" %>
 
+<%@ Register Src="~/Controls/OfferBanner.ascx" TagPrefix="ebook" TagName="OfferBanner" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
     <%-- Font Awesome cần có trong MasterPage hoặc link ở đây --%>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
@@ -65,7 +66,7 @@
     </style>
 </asp:Content>
 
-<asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
+<asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="server"><ebook:OfferBanner runat="server" />
     <div class="container mx-auto px-4 py-6 md:py-8">
         <section class="store-hero" aria-label="Không gian đọc của bạn">
             <div>
