@@ -147,5 +147,7 @@
             }
         </script>
     </form>
+    <link href="<%: ResolveUrl("~/Content/Styles/support-chat.css?v=20261127-1") %>" rel="stylesheet" />
+    <script src="<%: ResolveUrl("~/Scripts/support-chat.js?v=20261127-1") %>"></script>
 </body>
 </html>

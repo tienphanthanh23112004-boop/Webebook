@@ -84,7 +84,7 @@ namespace Webebook.WebForm.VangLai
                             Session["EmailReset"] = email;
                             Session["LastRequestTime"] = DateTime.Now;
                             // Có thể thêm thời gian hết hạn cho mã nếu muốn:
-                            // Session["CodeExpiry"] = DateTime.Now.AddMinutes(10);
+                            Session["CodeExpiry"] = DateTime.Now.AddMinutes(10);
 
                             try
                             {
@@ -135,6 +135,7 @@ namespace Webebook.WebForm.VangLai
                 // divRequestEmail.Visible = true;
                 return;
             }
+            if (Session["CodeExpiry"] == null || DateTime.Now > (DateTime)Session["CodeExpiry"]) { ShowMessage(lblResetMessage, "Mã xác nhận đã hết hạn. Vui lòng yêu cầu lại.", MessageType.Error); return; }
             // Kiểm tra thời gian hết hạn nếu bạn có đặt Session["CodeExpiry"]
             /*
             if (Session["CodeExpiry"] == null || DateTime.Now > (DateTime)Session["CodeExpiry"])

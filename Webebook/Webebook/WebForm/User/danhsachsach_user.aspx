@@ -37,7 +37,7 @@
 
         <%-- Khu vực Lọc - Style giống trang VangLai --%>
         <div class="bg-white p-5 md:p-6 rounded-xl shadow-lg border border-gray-100 mb-8">
-             <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4 items-end">
+             <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4 items-end">
                  <div class="lg:col-span-2">
                     <label for="<%= txtSearchFilter.ClientID %>" class="block text-sm font-medium text-gray-700 mb-1">Tìm kiếm</label>
                      <div class="relative">
@@ -49,7 +49,7 @@
                     <label for="<%= ddlGenreFilter.ClientID %>" class="block text-sm font-medium text-gray-700 mb-1">Thể loại</label>
                     <asp:DropDownList ID="ddlGenreFilter" runat="server" CssClass="block w-full py-2 pl-3 pr-10 border border-gray-300 bg-white rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500 sm:text-sm transition duration-150" AutoPostBack="false"></asp:DropDownList> <%-- Nên để AutoPostBack="false" và dùng nút Lọc --%>
                  </div>
-                 <div class="flex space-x-2 mt-4 md:mt-0 md:justify-self-end">
+                 <div class="w-full"><label for="bookSort" class="block text-sm font-medium mb-1">Sắp xếp sách</label><select id="bookSort" name="bookSort" class="border rounded-lg px-3 py-2 w-full bg-white"><option value="title" <%= CurrentSort == "title" ? "selected" : "" %>>Tên sách</option><option value="newest" <%= CurrentSort == "newest" ? "selected" : "" %>>Mới phát hành</option><option value="bestseller" <%= CurrentSort == "bestseller" ? "selected" : "" %>>Bán chạy</option></select></div><div class="flex space-x-2 mt-4 md:mt-0 md:justify-self-end">
                       <asp:Button ID="btnApplyFilter" runat="server" Text="Lọc" CssClass="flex-grow md:flex-grow-0 px-5 py-2 bg-purple-600 text-white font-semibold rounded-lg shadow-sm hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 transition duration-150 ease-in-out" OnClick="btnApplyFilter_Click" />
                      <asp:Button ID="btnClearFilter" runat="server" Text="Xóa lọc" CausesValidation="false" CssClass="flex-grow md:flex-grow-0 px-5 py-2 bg-gray-200 text-gray-700 font-semibold rounded-lg shadow-sm hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-400 transition duration-150 ease-in-out" OnClick="btnClearFilter_Click" />
                  </div>
