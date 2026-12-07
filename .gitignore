@@ -26,6 +26,8 @@
 /Webebook/Webebook/Uploads/
 
 # Task-owned browser profiles, document workspaces and isolated test applications
+/.claude/
+/tmp/
 /.preview-edge/
 /.report-edit/
 /.security-tests/

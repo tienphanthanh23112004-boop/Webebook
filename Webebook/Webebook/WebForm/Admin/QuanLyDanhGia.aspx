@@ -5,6 +5,10 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
     <script src="https://cdn.jsdelivr.net/npm/chart.js@3.7.0/dist/chart.min.js"></script>
     <style>
+        body.admin-shell main input.review-search-input[type="text"] {
+            padding-left: 2.5rem;
+        }
+
         /* === Star Rating Edit Styles === */
         .star-rating-edit { display: inline-flex; flex-direction: row-reverse; justify-content: flex-end; }
         .star-rating-edit input[type="radio"] { display: none; }
@@ -140,9 +144,9 @@
                     <label for="<%= txtSearchUserBook.ClientID %>" class="block text-sm font-medium text-gray-700 mb-1">Tìm Tên sách/Người dùng</label>
                     <div class="relative">
                          <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                           <i class="fas fa-search text-gray-400"></i>
+                           <i class="fas fa-search text-gray-400" aria-hidden="true"></i>
                          </div>
-                         <asp:TextBox ID="txtSearchUserBook" runat="server" CssClass="pl-10 w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" placeholder="Nhập từ khóa..."></asp:TextBox>
+                         <asp:TextBox ID="txtSearchUserBook" runat="server" CssClass="review-search-input w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" placeholder="Nhập từ khóa..."></asp:TextBox>
                     </div>
                  </div>
                 <div>

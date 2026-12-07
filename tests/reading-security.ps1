@@ -96,12 +96,20 @@ function Login([string]$username) {
     if ($result.Status -ne 302) { throw "Test login failed for fixture account $username (HTTP $($result.Status))." }
     return $cookies
 }
-function CheckoutForm($page) {
+function CheckoutForm($page, [string]$recipient='Fixture Recipient', [string]$phone='0901234567', [string]$address='123 Nguyen Trai, Quan 1, TP.HCM', [string]$note='Giao gio hanh chinh') {
     $form=FormValues $page.Text
+    $nameField=[regex]::Match($page.Text,'name="([^"]*txtTenNguoiNhan)"').Groups[1].Value
+    $phoneField=[regex]::Match($page.Text,'name="([^"]*txtSoDienThoaiNhan)"').Groups[1].Value
+    $addrField=[regex]::Match($page.Text,'name="([^"]*txtDiaChiGiaoHang)"').Groups[1].Value
+    $noteField=[regex]::Match($page.Text,'name="([^"]*txtGhiChuGiaoHang)"').Groups[1].Value
     $paymentName=[regex]::Match($page.Text,'name="([^"]*rblPaymentMethod)"').Groups[1].Value
     $buttonName=[regex]::Match($page.Text,'name="([^"]*btnXacNhan)"').Groups[1].Value
-    if (!$paymentName -or !$buttonName) { throw 'Checkout controls did not render.' }
-    $form[$paymentName]='Demo'; $form[$buttonName]='Confirm'
+    if (!$paymentName -or !$buttonName -or !$nameField -or !$phoneField -or !$addrField) { throw 'Checkout controls did not render.' }
+    $form[$nameField]=$recipient
+    $form[$phoneField]=$phone
+    $form[$addrField]=$address
+    if ($noteField) { $form[$noteField]=$note }
+    $form[$paymentName]='Bank'; $form[$buttonName]='Confirm'
     return EncodeForm $form
 }
 function SetOrderStatus($adminCookies, [int]$orderId, [string]$status) {
@@ -132,7 +140,7 @@ function SelectCart($cookies) {
 try {
     New-Item -ItemType Directory -Path $testApp -Force | Out-Null
     # Copy code/assets only; never copy or mutate the user's MDF, content, or accounts.
-    foreach ($directory in @('bin','WebForm','Content','Images','Scripts','Handlers')) {
+    foreach ($directory in @('bin','WebForm','Content','Images','Scripts','Handlers','Controls')) {
         Copy-Item -LiteralPath (Join-Path $appPath $directory) -Destination $testApp -Recurse
     }
     Copy-Item -LiteralPath (Join-Path $appPath 'Global.asax') -Destination $testApp
@@ -237,6 +245,33 @@ SET IDENTITY_INSERT Sach OFF;
     Assert ($textPage.Text.Contains('U101-B201')) 'Text has account/book trace watermark'
     $reply=Request '/WebForm/User/docsach.aspx?IDSach=201&SoChuong=2' $buyer
     Assert ($reply.Status -eq 200 -and $reply.Text.Contains('INLINE_CHAPTER_SECRET')) 'Completed purchase can read database text'
+    $notePage=Request '/WebForm/User/docsach.aspx?IDSach=201&SoChuong=2' $buyer
+    $form=FormValues $notePage.Text
+    $noteName=[regex]::Match($notePage.Text,'name="([^"]*NoteText)"').Groups[1].Value
+    $noteButton=[regex]::Match($notePage.Text,'<input[^>]*type="submit"[^>]*name="([^"]*PrivateReadingNotes[^" ]*)"').Groups[1].Value
+    Assert ($noteName -and $noteButton) 'Private reading notes form renders'
+    $form[$noteName]='PRIVATE_NOTE_FIXTURE';$form[$noteButton]='Save'
+    $reply=Request '/WebForm/User/docsach.aspx?IDSach=201&SoChuong=2' $buyer 'POST' (EncodeForm $form)
+    $note=(Query $testBuilder.ConnectionString 'SELECT NoiDung FROM GhiChuDocSach WHERE IDNguoiDung=101 AND IDSach=201 AND SoChuong=2').Tables[0]
+    Assert ($reply.Status -eq 200 -and $note.Rows.Count -eq 1 -and $note.Rows[0].NoiDung -eq 'PRIVATE_NOTE_FIXTURE') 'Reading notes persist for their owner'
+    $reply=Request '/WebForm/User/docsach.aspx?IDSach=201&SoChuong=2' $pending
+    Assert (!$reply.Text.Contains('PRIVATE_NOTE_FIXTURE')) 'Another account cannot see private reading notes'
+    foreach($route in @('/WebForm/VangLai/trangchu.aspx','/WebForm/VangLai/chitietsach.aspx?IDSach=201','/WebForm/VangLai/danhsachsach.aspx','/Handlers/BookPreview.ashx?id=201')) {
+        $reply=Request $route $anonymous
+        Assert ($reply.Status -eq 200) ('Public library feature renders: '+$route)
+    }
+    $reply=Request '/Handlers/BookPreview.ashx?id=202' $anonymous
+    Assert ($reply.Status -eq 200 -and $reply.Text.Contains('data:image/png;base64,') -and !$reply.Text.Contains('/BookContent/')) 'Comic sample is a bounded re-encoded preview, without the original path'
+    $reply=Request '/WebForm/User/thanhvien.aspx?id=101' $buyer
+    Assert ($reply.Status -eq 200 -and $reply.Text.Contains('ReviewCount') -eq $false) 'Member profile with counters compiles'
+    foreach($mode in @('newest','bestseller')){
+        $page=Request '/WebForm/User/danhsachsach_user.aspx' $buyer
+        $form=FormValues $page.Text;$form['bookSort']=$mode
+        $button=[regex]::Match($page.Text,'name="([^"]*btnApplyFilter)"').Groups[1].Value
+        $form[$button]='Filter'
+        $reply=Request '/WebForm/User/danhsachsach_user.aspx' $buyer 'POST' (EncodeForm $form)
+        Assert ($reply.Status -eq 200 -and !$reply.Text.Contains('Invalid column') -and $reply.Text.Contains(('value="'+$mode+'" selected'))) ('Catalog sorting persists: '+$mode)
+    }
     $reply=Request '/WebForm/User/chitietsach_chap.aspx?IDSach=201' $stranger
     Assert ($reply.Status -eq 403) 'Unpurchased chapter list is denied'
     $reply=Request '/WebForm/User/chitietsach_chap.aspx?IDSach=201' $buyer
@@ -330,11 +365,16 @@ SET IDENTITY_INSERT Sach OFF;
     $stockBefore=(Query $testBuilder.ConnectionString 'SELECT SoLuongTon FROM Sach WHERE IDSach=201').Tables[0].Rows[0].SoLuongTon
     $checkout=Request $checkoutUrl $stranger
     Assert ($checkout.Status -eq 200) 'Checkout page compiles and renders'
+    # Missing shipping address must fail validation without creating an order.
+    $missingAddressBody=CheckoutForm $checkout 'Fixture Recipient' '0901234567' '' ''
+    $reply=Request $checkoutUrl $stranger 'POST' $missingAddressBody
+    $noOrderCount=(Query $testBuilder.ConnectionString 'SELECT COUNT(*) AS Total FROM DonHang WHERE IDNguoiDung=103').Tables[0].Rows[0].Total
+    Assert ($reply.Status -eq 200 -and $noOrderCount -eq 0) 'Checkout requires a valid delivery address before completing purchase'
     $checkoutBody=CheckoutForm $checkout
     $reply=Request $checkoutUrl $stranger 'POST' $checkoutBody
     Assert ($reply.Status -eq 302 -and $reply.Headers['Location'].Contains('tusach.aspx?purchasedOrder=')) 'Demo payment redirects directly to the bookshelf'
-    $order=Query $testBuilder.ConnectionString "SELECT COUNT(*) AS Total,MIN(TrangThaiThanhToan) AS Status,MIN(SoTien) AS Amount FROM DonHang WHERE IDNguoiDung=103"
-    Assert ($order.Tables[0].Rows[0].Total -eq 1 -and $order.Tables[0].Rows[0].Status -eq 'Completed' -and $order.Tables[0].Rows[0].Amount -eq 10000) 'Demo checkout creates exactly one Completed order with the server price'
+    $order=Query $testBuilder.ConnectionString "SELECT COUNT(*) AS Total,MIN(TrangThaiThanhToan) AS Status,MIN(SoTien) AS Amount,MIN(TrangThaiGiaoHang) AS DeliveryStatus,MIN(DiaChiGiaoHang) AS DeliveryAddress FROM DonHang WHERE IDNguoiDung=103"
+    Assert ($order.Tables[0].Rows[0].Total -eq 1 -and $order.Tables[0].Rows[0].Status -eq 'Completed' -and $order.Tables[0].Rows[0].Amount -eq 10000 -and $order.Tables[0].Rows[0].DeliveryStatus -eq 'Pending' -and $order.Tables[0].Rows[0].DeliveryAddress -eq '123 Nguyen Trai, Quan 1, TP.HCM') 'Demo checkout creates exactly one Completed order with Pending physical delivery and server price'
     $stockAfter=(Query $testBuilder.ConnectionString 'SELECT SoLuongTon FROM Sach WHERE IDSach=201').Tables[0].Rows[0].SoLuongTon
     Assert ($stockAfter -eq ($stockBefore-1)) 'A successful purchase subtracts stock exactly once'
     $shelf=(Query $testBuilder.ConnectionString 'SELECT COUNT(*) Total FROM TuSach WHERE IDNguoiDung=103 AND IDSach=201').Tables[0].Rows[0].Total
@@ -359,6 +399,29 @@ SET IDENTITY_INSERT Sach OFF;
     $demoOrder=(Query $testBuilder.ConnectionString 'SELECT MAX(IDDonHang) Id FROM DonHang WHERE IDNguoiDung=103').Tables[0].Rows[0].Id
     $reply=Request ('/WebForm/User/tusach.aspx?purchasedOrder='+$demoOrder) $stranger
     Assert ($reply.Status -eq 200 -and $reply.Text.Contains('Fixture Text')) 'Bookshelf shows the purchased book immediately after checkout'
+    # Delivery management pages render and enforce authorization.
+    $reply=Request '/WebForm/Admin/QuanLyGiaoHang.aspx' $stranger
+    Assert ($reply.Status -eq 403) 'Customers cannot access delivery administration'
+    $reply=Request '/WebForm/Admin/QuanLyGiaoHang.aspx' $admin
+    Assert ($reply.Status -eq 200 -and $reply.Text.Contains('123 Nguyen Trai, Quan 1, TP.HCM')) 'Admin delivery queue renders physical shipping details'
+    $adminOrderPage=Request ('/WebForm/Admin/ChiTietDonHang_Admin.aspx?IDDonHang='+$demoOrder) $admin
+    Assert ($adminOrderPage.Status -eq 200 -and $adminOrderPage.Text.Contains('txtMaVanDon')) 'Admin order detail renders delivery management form'
+    $dForm=FormValues $adminOrderPage.Text
+    $dStatusName=[regex]::Match($adminOrderPage.Text,'name="([^"]*ddlTrangThaiGiaoHang)"').Groups[1].Value
+    $dCarrierName=[regex]::Match($adminOrderPage.Text,'name="([^"]*ddlDonViVanChuyen)"').Groups[1].Value
+    $dTrackingName=[regex]::Match($adminOrderPage.Text,'name="([^"]*txtMaVanDon)"').Groups[1].Value
+    $dRecipientName=[regex]::Match($adminOrderPage.Text,'name="([^"]*txtTenNguoiNhan)"').Groups[1].Value
+    $dPhoneName=[regex]::Match($adminOrderPage.Text,'name="([^"]*txtSoDienThoaiNhan)"').Groups[1].Value
+    $dAddrName=[regex]::Match($adminOrderPage.Text,'name="([^"]*txtDiaChiGiaoHang)"').Groups[1].Value
+    $dSaveName=[regex]::Match($adminOrderPage.Text,'name="([^"]*btnSaveDelivery)"').Groups[1].Value
+    $dForm[$dStatusName]='Shipping'; $dForm[$dCarrierName]='Viettel Post'; $dForm[$dTrackingName]='VTP998877'; $dForm[$dRecipientName]='Fixture Recipient'; $dForm[$dPhoneName]='0901234567'; $dForm[$dAddrName]='123 Nguyen Trai, Quan 1, TP.HCM'; $dForm[$dSaveName]='Save'
+    $reply=Request ('/WebForm/Admin/ChiTietDonHang_Admin.aspx?IDDonHang='+$demoOrder) $admin 'POST' (EncodeForm $dForm)
+    $delivRow=(Query $testBuilder.ConnectionString ('SELECT TrangThaiGiaoHang,DonViVanChuyen,MaVanDon FROM DonHang WHERE IDDonHang='+$demoOrder)).Tables[0].Rows[0]
+    Assert ($reply.Status -eq 200 -and $delivRow.TrangThaiGiaoHang -eq 'Shipping' -and $delivRow.DonViVanChuyen -eq 'Viettel Post' -and $delivRow.MaVanDon -eq 'VTP998877') 'Admin can update book delivery status and tracking number'
+    $buyerDetail=Request ('/WebForm/User/chitietdonhang.aspx?IDDonHang='+$demoOrder) $stranger
+    Assert ($buyerDetail.Status -eq 200 -and $buyerDetail.Text.Contains('VTP998877') -and $buyerDetail.Text.Contains('Viettel Post')) 'Order owner can view live delivery tracking on order detail page'
+    $otherDetail=Request ('/WebForm/User/chitietdonhang.aspx?IDDonHang='+$demoOrder) $buyer
+    Assert ($otherDetail.Status -eq 200 -and !$otherDetail.Text.Contains('VTP998877')) 'Another user cannot view another customer delivery details'
     $beforeCancel=(Query $testBuilder.ConnectionString 'SELECT SoLuongTon FROM Sach WHERE IDSach=201').Tables[0].Rows[0].SoLuongTon
     $reply=SetOrderStatus $admin $demoOrder 'Cancelled'
     $afterCancel=(Query $testBuilder.ConnectionString 'SELECT SoLuongTon FROM Sach WHERE IDSach=201').Tables[0].Rows[0].SoLuongTon
@@ -390,6 +453,24 @@ SET IDENTITY_INSERT Sach OFF;
     Assert ($reply.Status -eq 302 -and $state.StockA -eq 1 -and $state.StockB -eq 1 -and $state.Cart -eq 0 -and $state.Shelf -eq 2) 'Successful basket payment grants every book and clears only the selected cart items'
     $empty=Request '/WebForm/User/thanhtoan.aspx?buyNowId=208' $stranger
     Assert ($empty.Status -eq 200 -and !$empty.Text.Contains('rblPaymentMethod')) 'An out-of-stock book cannot start a demo payment'
+
+    # Coupon application is validated on the server and keeps detail revenue consistent.
+    [void](Query $testBuilder.ConnectionString "SET IDENTITY_INSERT Sach ON; INSERT INTO Sach (IDSach,TenSach,GiaSach,SoLuongTon) VALUES (209,'Coupon Fixture',10000,2); SET IDENTITY_INSERT Sach OFF;")
+    $couponUrl='/WebForm/User/thanhtoan.aspx?buyNowId=209'
+    $page=Request $couponUrl $pending
+    $form=FormValues $page.Text
+    $apply=[regex]::Match($page.Text,'<input[^>]*name="([^"]+)"[^>]*value="Áp dụng"').Groups[1].Value
+    Assert ([bool]$apply) 'Checkout exposes the coupon application control'
+    $form['offerCode']='EB10';$form[$apply]='Apply'
+    $discounted=Request $couponUrl $pending 'POST' (EncodeForm $form)
+    $reply=Request $couponUrl $pending 'POST' (CheckoutForm $discounted)
+    $coupon=(Query $testBuilder.ConnectionString 'SELECT TOP(1) h.SoTien,d.Gia FROM DonHang h JOIN ChiTietDonHang d ON d.IDDonHang=h.IDDonHang WHERE h.IDNguoiDung=102 AND d.IDSach=209 ORDER BY h.IDDonHang DESC').Tables[0]
+    Assert ($reply.Status -eq 302 -and $coupon.Rows.Count -eq 1 -and $coupon.Rows[0].SoTien -eq 9000 -and $coupon.Rows[0].Gia -eq 9000) 'Coupon reduces the actual order and detail amounts by ten percent'
+    $page=Request $couponUrl $stranger
+    $form=FormValues $page.Text;$form['offerCode']='INVALID';$form[$apply]='Apply'
+    $reply=Request $couponUrl $stranger 'POST' (EncodeForm $form)
+    $invalidOrders=(Query $testBuilder.ConnectionString 'SELECT COUNT(*) Total FROM DonHang h JOIN ChiTietDonHang d ON d.IDDonHang=h.IDDonHang WHERE h.IDNguoiDung=103 AND d.IDSach=209').Tables[0].Rows[0].Total
+    Assert ($reply.Status -eq 200 -and !$reply.Text.Contains('Server Error') -and [Web.HttpUtility]::HtmlDecode($reply.Text).Contains('không hợp lệ') -and $invalidOrders -eq 0) 'Invalid coupon is rejected without creating a discounted order'
 
     # Two different customer sessions submit the last remaining copy concurrently.
     $raceUrl='/WebForm/User/thanhtoan.aspx?buyNowId=205'

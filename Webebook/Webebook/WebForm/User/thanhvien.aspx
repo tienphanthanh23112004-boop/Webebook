@@ -26,7 +26,7 @@
                          <p class="text-sm text-gray-500">
                              <asp:Label ID="lblMemberUsername" runat="server"></asp:Label>
                          </p>
-                          <%-- Có thể thêm các thông tin công khai khác ở đây nếu muốn --%>
+                          <p class="mt-3 text-sm">Sách đã bắt đầu đọc: <strong><%: ReadCount %></strong> · Đánh giá đã viết: <strong><%: ReviewCount %></strong></p>
                           <%-- Ví dụ: Ngày tham gia (nếu có cột trong DB) --%>
                           <%-- <p class="text-xs text-gray-400 mt-2">Đã tham gia: [Ngày]</p> --%>
                      </div>

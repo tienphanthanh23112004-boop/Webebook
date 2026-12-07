@@ -97,10 +97,13 @@ namespace Webebook.WebForm.VangLai
             return dt;
         }
 
-        private void LoadBookList()
+        protected string CurrentSort { get { return ViewState["Sort"] as string ?? "title"; } }
+private void LoadBookList()
         {
             DataTable dt = new DataTable();
-            StringBuilder queryBuilder = new StringBuilder(@"WITH FilteredSach AS (SELECT IDSach, TenSach, TacGia, GiaSach, DuongDanBiaSach, LoaiSach, TheLoaiChuoi, ROW_NUMBER() OVER (ORDER BY TenSach) AS RowNum FROM Sach WHERE 1 = 1 "); // ORDER BY bạn có thể thay đổi (VD: IDSach DESC)
+            ViewState["Sort"] = Request.Form["bookSort"] ?? CurrentSort;
+            string sortSql = CurrentSort == "newest" ? "IDSach DESC" : CurrentSort == "bestseller" ? "(SELECT ISNULL(SUM(d.SoLuong),0) FROM ChiTietDonHang d JOIN DonHang h ON h.IDDonHang=d.IDDonHang WHERE d.IDSach=Sach.IDSach AND h.TrangThaiThanhToan='Completed') DESC, IDSach DESC" : "TenSach, IDSach";
+            StringBuilder queryBuilder = new StringBuilder(@"WITH FilteredSach AS (SELECT IDSach, TenSach, TacGia, GiaSach, DuongDanBiaSach, LoaiSach, TheLoaiChuoi, ROW_NUMBER() OVER (ORDER BY " + sortSql + @") AS RowNum FROM Sach WHERE 1 = 1 "); // ORDER BY bạn có thể thay đổi (VD: IDSach DESC)
             List<SqlParameter> parameters = new List<SqlParameter>();
             if (!string.IsNullOrEmpty(CurrentSearchTerm)) { queryBuilder.Append("AND (TenSach LIKE @SearchTerm OR TacGia LIKE @SearchTerm) "); parameters.Add(new SqlParameter("@SearchTerm", $"%{CurrentSearchTerm}%")); }
             if (!string.IsNullOrEmpty(CurrentGenre)) { queryBuilder.Append(@"AND (LoaiSach = @Genre OR CHARINDEX(',' + @TrimmedGenre + ',', ',' + LTRIM(RTRIM(ISNULL(TheLoaiChuoi, ''))) + ',') > 0) "); parameters.Add(new SqlParameter("@Genre", CurrentGenre)); parameters.Add(new SqlParameter("@TrimmedGenre", CurrentGenre.Trim())); }

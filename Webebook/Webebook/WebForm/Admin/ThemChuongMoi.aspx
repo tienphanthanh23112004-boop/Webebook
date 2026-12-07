@@ -363,7 +363,46 @@
                      <label for="<%=txtNoiDungChu.ClientID %>" class="block text-sm font-medium text-gray-700 mb-1">Tùy chọn 2: Nhập Nội Dung Trực Tiếp</label>
                      <asp:TextBox ID="txtNoiDungChu" runat="server" TextMode="MultiLine" Rows="10" CssClass="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 resize-y"></asp:TextBox>
                  </div>
-                 <asp:CustomValidator ID="cvNovelContentRequired" runat="server" ErrorMessage="Phải cung cấp nội dung (tải file hoặc nhập)." Display="Dynamic" CssClass="text-red-600 text-xs" ValidationGroup="AddChapterValidation" OnServerValidate="cvNovelContentRequired_ServerValidate" ClientValidationFunction="validateNovelContent_Client" Enabled="false"/>
+                     <asp:CustomValidator ID="cvNovelContentRequired" runat="server" ErrorMessage="Phải cung cấp nội dung (tải file hoặc nhập)." Display="Dynamic" CssClass="text-red-600 text-xs" ValidationGroup="AddChapterValidation" OnServerValidate="cvNovelContentRequired_ServerValidate" ClientValidationFunction="validateNovelContent_Client" Enabled="false"/>
+                     <asp:Panel ID="pnlAiTools" runat="server" CssClass="mt-6 border border-indigo-200 bg-indigo-50 rounded-lg p-4">
+                         <h5 class="text-base font-semibold text-indigo-900 mb-1"><i class="fas fa-wand-magic-sparkles mr-2"></i>Nhập nội dung bằng AI</h5>
+                         <p class="text-sm text-indigo-800 mb-4">AI có thể tách văn bản dài thành nhiều chương hoặc viết chương từ chủ đề. Hãy kiểm tra nội dung trước khi lưu.</p>
+                         <div class="mb-3">
+                             <label for="<%=txtAiRawText.ClientID %>" class="block text-sm font-medium text-gray-700 mb-1">Văn bản thô để tách chương</label>
+                             <asp:TextBox ID="txtAiRawText" runat="server" TextMode="MultiLine" Rows="8" MaxLength="80000" CssClass="w-full p-2 border border-gray-300 rounded-md bg-white" placeholder="Dán nội dung sách có tiêu đề Chương 1, Chương 2... vào đây"></asp:TextBox>
+                         </div>
+                         <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
+                             <div class="md:col-span-2">
+                                 <label for="<%=txtAiTopic.ClientID %>" class="block text-sm font-medium text-gray-700 mb-1">Chủ đề / dàn ý để AI viết mới</label>
+                                 <asp:TextBox ID="txtAiTopic" runat="server" TextMode="MultiLine" Rows="3" MaxLength="12000" CssClass="w-full p-2 border border-gray-300 rounded-md bg-white"></asp:TextBox>
+                             </div>
+                             <div>
+                                 <label for="<%=txtAiChapterCount.ClientID %>" class="block text-sm font-medium text-gray-700 mb-1">Số chương tạo mới</label>
+                                 <asp:TextBox ID="txtAiChapterCount" runat="server" TextMode="Number" Text="1" min="1" max="10" CssClass="w-full p-2 border border-gray-300 rounded-md bg-white"></asp:TextBox>
+                                 <label for="<%=txtAiInstruction.ClientID %>" class="block text-sm font-medium text-gray-700 mt-3 mb-1">Yêu cầu thêm</label>
+                                 <asp:TextBox ID="txtAiInstruction" runat="server" MaxLength="2000" CssClass="w-full p-2 border border-gray-300 rounded-md bg-white" placeholder="Ví dụ: giữ nguyên văn phong"></asp:TextBox>
+                             </div>
+                         </div>
+                         <div class="flex flex-wrap gap-2 mb-4">
+                             <asp:Button ID="btnAiSplit" runat="server" Text="Tách văn bản thành chương" CssClass="px-3 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 text-sm" OnClick="btnAiSplit_Click" CausesValidation="false" />
+                             <asp:Button ID="btnAiGenerate" runat="server" Text="AI viết chương mới" CssClass="px-3 py-2 bg-purple-600 text-white rounded-md hover:bg-purple-700 text-sm" OnClick="btnAiGenerate_Click" CausesValidation="false" />
+                         </div>
+                         <asp:Panel ID="pnlAiPreview" runat="server" Visible="false" CssClass="bg-white border border-gray-200 rounded-md p-3">
+                             <div class="flex items-center justify-between mb-2">
+                                 <h6 class="font-semibold text-gray-800">Xem trước nội dung AI</h6>
+                                 <asp:Button ID="btnAiSave" runat="server" Text="Lưu tất cả chương xem trước" CssClass="px-3 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 text-sm" OnClick="btnAiSave_Click" CausesValidation="false" />
+                             </div>
+                             <asp:Label ID="lblAiPreviewMessage" runat="server" CssClass="block text-sm text-gray-600 mb-2"></asp:Label>
+                             <asp:GridView ID="gvAiPreview" runat="server" AutoGenerateColumns="False" CssClass="min-w-full divide-y divide-gray-200 text-sm" EmptyDataText="AI chưa tạo được chương nào.">
+                                 <Columns>
+                                     <asp:BoundField DataField="SoChuong" HeaderText="Chương" />
+                                     <asp:BoundField DataField="TenChuong" HeaderText="Tiêu đề" />
+                                     <asp:BoundField DataField="NoiDung" HeaderText="Nội dung xem trước" />
+                                 </Columns>
+                             </asp:GridView>
+                         </asp:Panel>
+                     </asp:Panel>
+                 </asp:Panel>
             </asp:Panel>
 
             <asp:Panel ID="pnlComicContent" runat="server" Visible="false">
@@ -388,6 +427,22 @@
                                     ValidationGroup="AddChapterValidation"
                                     ClientValidationFunction="validateDropzoneFiles"
                                     OnServerValidate="cvAnhTruyenRequired_ServerValidate" Enabled="false"/>
+
+                 <div class="mt-5 border border-indigo-200 bg-indigo-50 rounded-lg p-4">
+                     <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                         <div>
+                             <h5 class="text-base font-semibold text-indigo-900">AI hỗ trợ truyện tranh</h5>
+                             <p class="text-sm text-indigo-800">AI đọc tối đa 6 ảnh đầu tiên để đề xuất tên chương, tóm tắt và OCR.</p>
+                         </div>
+                         <asp:Button ID="btnAiComicAnalyze" runat="server" Text="AI phân tích ảnh"
+                             CssClass="px-3 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 text-sm"
+                             OnClick="btnAiComicAnalyze_Click" CausesValidation="false" />
+                     </div>
+                     <asp:Label ID="lblAiComicMessage" runat="server" CssClass="block text-sm text-gray-700 mb-2"></asp:Label>
+                     <asp:TextBox ID="txtAiComicOcr" runat="server" TextMode="MultiLine" Rows="5"
+                         ReadOnly="true" CssClass="w-full p-2 border border-gray-300 rounded-md bg-white text-sm"
+                         placeholder="Kết quả OCR sẽ hiển thị ở đây..."></asp:TextBox>
+                 </div>
             </asp:Panel>
 
             <div class="mt-8 flex justify-end space-x-4 border-t pt-6">

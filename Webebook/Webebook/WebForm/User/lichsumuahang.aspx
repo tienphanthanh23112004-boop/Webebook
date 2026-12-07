@@ -1,4 +1,4 @@
-﻿<%@ Page Title="Lịch Sử Mua Hàng" Language="C#" MasterPageFile="~/WebForm/User/User.Master" AutoEventWireup="true" CodeBehind="lichsumuahang.aspx.cs" Inherits="Webebook.WebForm.User.lichsumuahang" %>
+<%@ Page Title="Lịch Sử Mua Hàng" Language="C#" MasterPageFile="~/WebForm/User/User.Master" AutoEventWireup="true" CodeBehind="lichsumuahang.aspx.cs" Inherits="Webebook.WebForm.User.lichsumuahang" %>
 <%@ Import Namespace="System.Web.UI.HtmlControls" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
@@ -51,10 +51,16 @@
                                 <i class="far fa-calendar-alt mr-1.5 text-gray-400"></i>Ngày đặt: <%# Eval("NgayDat", "{0:dd/MM/yyyy HH:mm}") %>
                             </span>
                         </div>
-                        <div class="text-left sm:text-right flex-shrink-0">
+                        <div class="text-left sm:text-right flex-shrink-0 flex flex-wrap gap-2 sm:justify-end">
                             <%-- Literal để render span với class động từ code-behind --%>
                             <asp:Literal ID="ltrStatus" runat="server"></asp:Literal>
+                            <asp:Literal ID="ltrDeliveryStatus" runat="server"></asp:Literal>
                         </div>
+                    </div>
+
+                    <%-- Tóm tắt thông tin giao sách --%>
+                    <div class="mb-4 rounded-md bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-xs text-slate-700 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                        <asp:Literal ID="ltrDeliverySummary" runat="server"></asp:Literal>
                     </div>
 
                     <%-- Danh sách sách trong đơn hàng --%>
@@ -73,8 +79,13 @@
                                             <%-- Text gán từ code-behind --%>
                                         </asp:HyperLink>
                                     </div>
-                                    <%-- Nút/Link Đánh giá --%>
-                                    <div class="flex-shrink-0 ml-auto text-right" style="min-width: 90px;">
+                                    <%-- Nút/Link Đọc & Đánh giá --%>
+                                    <div class="flex-shrink-0 ml-auto text-right flex items-center gap-2 justify-end">
+                                        <asp:HyperLink ID="hlReadBook" runat="server"
+                                             NavigateUrl="#" CssClass="text-xs text-center text-emerald-700 hover:text-emerald-900 px-2.5 py-1.5 border border-emerald-200 rounded bg-emerald-50 hover:bg-emerald-100 transition whitespace-nowrap"
+                                             ToolTip="Đọc trực tuyến trên web" Visible="false">
+                                             <i class="fas fa-book-open text-xs mr-1"></i>Đọc online
+                                        </asp:HyperLink>
                                         <asp:HyperLink ID="hlReview" runat="server"
                                              NavigateUrl="#" CssClass="text-xs text-center text-blue-600 hover:text-blue-800 hover:underline px-2.5 py-1.5 border border-blue-200 rounded bg-blue-50 hover:bg-blue-100 transition whitespace-nowrap"
                                              ToolTip="Viết đánh giá cho sách này" Visible="false">

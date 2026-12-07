@@ -1,5 +1,6 @@
 ﻿<%@ Page Title="Trang Chủ " Language="C#" MasterPageFile="~/WebForm/VangLai/Site.Master" AutoEventWireup="true" CodeBehind="trangchu.aspx.cs" Inherits="Webebook.WebForm.VangLai.trangchu" %>
 
+<%@ Register Src="~/Controls/OfferBanner.ascx" TagPrefix="ebook" TagName="OfferBanner" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="HeadContent" runat="server">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
     <style>
@@ -31,7 +32,7 @@
     </style>
 </asp:Content>
 
-<asp:Content ID="Content2" ContentPlaceHolderID="MainContent" runat="server">
+<asp:Content ID="Content2" ContentPlaceHolderID="MainContent" runat="server"><ebook:OfferBanner runat="server" />
     <%-- Banner / Hero Section --%>
     <section class="store-hero" aria-label="Khám phá Webebook">
         <div>

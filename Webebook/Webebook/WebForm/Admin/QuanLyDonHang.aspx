@@ -216,7 +216,7 @@
                  <i class="fas fa-filter mr-3 text-indigo-600 fa-fw"></i>
                  <span>Bộ Lọc Đơn Hàng</span>
              </h3>
-             <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-4 items-end">
+             <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-x-6 gap-y-4 items-end">
 
                  <div class="md:col-span-1">
                      <label for="<%= ddlFilterStatus.ClientID %>" class="form-label">Trạng Thái TT</label>
@@ -226,6 +226,18 @@
                          <asp:ListItem Text="Hoàn thành" Value="Completed"></asp:ListItem>
                          <asp:ListItem Text="Bị hủy bỏ" Value="Cancelled"></asp:ListItem>
                          <asp:ListItem Text="Thất bại" Value="Failed"></asp:ListItem>
+                     </asp:DropDownList>
+                 </div>
+
+                 <div class="md:col-span-1">
+                     <label for="<%= ddlFilterDeliveryStatus.ClientID %>" class="form-label">Giao Sách</label>
+                     <asp:DropDownList ID="ddlFilterDeliveryStatus" runat="server" CssClass="form-select" AutoPostBack="true" OnSelectedIndexChanged="FilterChanged">
+                         <asp:ListItem Text="-- Tất cả --" Value=""></asp:ListItem>
+                         <asp:ListItem Text="Chờ chuẩn bị" Value="Pending"></asp:ListItem>
+                         <asp:ListItem Text="Đang đóng gói" Value="Packing"></asp:ListItem>
+                         <asp:ListItem Text="Đang giao sách" Value="Shipping"></asp:ListItem>
+                         <asp:ListItem Text="Đã giao sách" Value="Delivered"></asp:ListItem>
+                         <asp:ListItem Text="Đã hủy giao" Value="Cancelled"></asp:ListItem>
                      </asp:DropDownList>
                  </div>
 
@@ -251,7 +263,7 @@
                  </div>
 
                  <%-- Khu vực nút bấm --%>
-                 <div class="md:col-span-4 flex justify-end items-center mt-2">
+                 <div class="md:col-span-5 flex justify-end items-center mt-2">
                       <div class="flex items-center space-x-3">
                           <asp:LinkButton ID="btnResetFilter" runat="server"
                               CssClass="btn btn-secondary w-full sm:w-auto"
@@ -337,6 +349,17 @@
                                     <asp:ListItem Text="Thất bại" Value="Failed"></asp:ListItem>
                                 </asp:DropDownList>
                             </EditItemTemplate>
+                        </asp:TemplateField>
+
+                        <asp:TemplateField HeaderText="Giao Sách"
+                            HeaderStyle-CssClass="px-4 py-3.5 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider min-w-[180px]"
+                            ItemStyle-CssClass="px-4 py-4 text-sm text-gray-600">
+                            <ItemTemplate>
+                                <div><%# RenderDeliveryBadge(Eval("TrangThaiGiaoHang"), Eval("TrangThaiThanhToan")) %></div>
+                                <div class="text-xs text-gray-500 mt-1 truncate max-w-[200px]" title='<%# Eval("DiaChiGiaoHang") %>'>
+                                    <%# RenderDeliveryRecipientSummary(Eval("TenNguoiNhan"), Eval("SoDienThoaiNhan"), Eval("MaVanDon")) %>
+                                </div>
+                            </ItemTemplate>
                         </asp:TemplateField>
 
                         <%-- Cột Hành Động - Đã cập nhật với nút Xóa --%>

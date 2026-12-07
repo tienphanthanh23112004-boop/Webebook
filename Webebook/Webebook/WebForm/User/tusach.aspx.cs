@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
@@ -33,13 +33,18 @@ namespace Webebook.WebForm.User
             if (!IsPostBack && int.TryParse(Request.QueryString["purchasedOrder"], out purchasedOrder) && purchasedOrder > 0)
             {
                 using (var con = new SqlConnection(connectionString))
-                using (var cmd = new SqlCommand("SELECT COUNT(*) FROM DonHang WHERE IDDonHang=@OrderId AND IDNguoiDung=@UserId AND TrangThaiThanhToan='Completed' AND PhuongThucThanhToan='Demo'", con))
+                using (var cmd = new SqlCommand("SELECT COUNT(*) FROM DonHang WHERE IDDonHang=@OrderId AND IDNguoiDung=@UserId AND TrangThaiThanhToan='Completed'", con))
                 {
                     cmd.Parameters.AddWithValue("@OrderId", purchasedOrder);
                     cmd.Parameters.AddWithValue("@UserId", userId);
                     con.Open();
                     if (Convert.ToInt32(cmd.ExecuteScalar()) == 1)
-                        ShowMessage("Thanh toán thành công. Sách đã có trong tủ sách, bạn có thể đọc ngay.", false);
+                    {
+                        string detailUrl = ResolveUrl($"~/WebForm/User/chitietdonhang.aspx?IDDonHang={purchasedOrder}");
+                        lblMessage.Text = $"Thanh toán thành công! Sách đã được mở khóa để <strong>đọc ngay trên web</strong> trong tủ sách, đồng thời đơn giao sách giấy <strong>#{purchasedOrder}</strong> đã được tạo. <a href='{detailUrl}' class='underline font-semibold ml-1'>Xem tiến độ giao sách</a>";
+                        lblMessage.CssClass = "block mb-4 p-3 rounded-md border bg-green-50 border-green-300 text-green-800 text-sm";
+                        lblMessage.Visible = true;
+                    }
                 }
             }
         }

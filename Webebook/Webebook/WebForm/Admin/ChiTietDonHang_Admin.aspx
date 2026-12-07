@@ -1,4 +1,4 @@
-﻿<%@ Page Title="Chi Tiết Đơn Hàng" Language="C#" MasterPageFile="~/WebForm/Admin/Admin.Master" AutoEventWireup="true" CodeBehind="ChiTietDonHang_Admin.aspx.cs" Inherits="Webebook.WebForm.Admin.ChiTietDonHang_Admin" %>
+<%@ Page Title="Chi Tiết Đơn Hàng" Language="C#" MasterPageFile="~/WebForm/Admin/Admin.Master" AutoEventWireup="true" CodeBehind="ChiTietDonHang_Admin.aspx.cs" Inherits="Webebook.WebForm.Admin.ChiTietDonHang_Admin" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
     <%-- Add Font Awesome if not already in MasterPage --%>
     <%-- <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" /> --%>
@@ -62,6 +62,61 @@
                     <p class="text-sm font-medium text-gray-500 mb-1">Tổng Tiền:</p>
                     <p class="text-xl font-bold text-indigo-600"><asp:Label ID="lblTongTien" runat="server">0 VNĐ</asp:Label></p>
                 </div>
+            </div>
+        </div>
+
+        <%-- Phần quản lý giao sách --%>
+        <div id="delivery" class="bg-white p-6 rounded-lg shadow-md mb-8 border border-gray-200">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5 border-b border-gray-200 pb-3">
+                <h3 class="text-xl font-semibold text-gray-700 flex items-center">
+                    <i class="fas fa-truck text-indigo-600 icon-prefix"></i> Quản Lý Giao Sách
+                </h3>
+                <asp:Literal ID="ltrTrangThaiGiaoHangBadge" runat="server"></asp:Literal>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                <div>
+                    <label for="<%= ddlTrangThaiGiaoHang.ClientID %>" class="block text-sm font-medium text-gray-700 mb-1">Trạng thái giao sách</label>
+                    <asp:DropDownList ID="ddlTrangThaiGiaoHang" runat="server" CssClass="w-full border border-gray-300 rounded-md px-3 py-2 text-sm bg-white">
+                        <asp:ListItem Text="Chờ chuẩn bị sách" Value="Pending"></asp:ListItem>
+                        <asp:ListItem Text="Đang đóng gói" Value="Packing"></asp:ListItem>
+                        <asp:ListItem Text="Đang giao sách" Value="Shipping"></asp:ListItem>
+                        <asp:ListItem Text="Đã giao sách" Value="Delivered"></asp:ListItem>
+                        <asp:ListItem Text="Đã hủy giao" Value="Cancelled"></asp:ListItem>
+                    </asp:DropDownList>
+                </div>
+                <div>
+                    <label for="<%= ddlDonViVanChuyen.ClientID %>" class="block text-sm font-medium text-gray-700 mb-1">Đơn vị vận chuyển</label>
+                    <asp:DropDownList ID="ddlDonViVanChuyen" runat="server" CssClass="w-full border border-gray-300 rounded-md px-3 py-2 text-sm bg-white"></asp:DropDownList>
+                </div>
+                <div>
+                    <label for="<%= txtMaVanDon.ClientID %>" class="block text-sm font-medium text-gray-700 mb-1">Mã vận đơn</label>
+                    <asp:TextBox ID="txtMaVanDon" runat="server" MaxLength="100" CssClass="w-full border border-gray-300 rounded-md px-3 py-2 text-sm" placeholder="Ví dụ: GHN123456789"></asp:TextBox>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Mốc thời gian giao</label>
+                    <p class="text-sm text-gray-600 py-2"><asp:Label ID="lblMocThoiGianGiao" runat="server">Chưa cập nhật</asp:Label></p>
+                </div>
+                <div>
+                    <label for="<%= txtTenNguoiNhan.ClientID %>" class="block text-sm font-medium text-gray-700 mb-1">Người nhận sách</label>
+                    <asp:TextBox ID="txtTenNguoiNhan" runat="server" MaxLength="100" CssClass="w-full border border-gray-300 rounded-md px-3 py-2 text-sm"></asp:TextBox>
+                </div>
+                <div>
+                    <label for="<%= txtSoDienThoaiNhan.ClientID %>" class="block text-sm font-medium text-gray-700 mb-1">Số điện thoại nhận</label>
+                    <asp:TextBox ID="txtSoDienThoaiNhan" runat="server" MaxLength="20" CssClass="w-full border border-gray-300 rounded-md px-3 py-2 text-sm"></asp:TextBox>
+                </div>
+                <div class="md:col-span-2">
+                    <label for="<%= txtDiaChiGiaoHang.ClientID %>" class="block text-sm font-medium text-gray-700 mb-1">Địa chỉ giao hàng</label>
+                    <asp:TextBox ID="txtDiaChiGiaoHang" runat="server" TextMode="MultiLine" Rows="2" MaxLength="500" CssClass="w-full border border-gray-300 rounded-md px-3 py-2 text-sm"></asp:TextBox>
+                </div>
+                <div class="md:col-span-2">
+                    <label for="<%= txtGhiChuGiaoHang.ClientID %>" class="block text-sm font-medium text-gray-700 mb-1">Ghi chú giao hàng</label>
+                    <asp:TextBox ID="txtGhiChuGiaoHang" runat="server" MaxLength="500" CssClass="w-full border border-gray-300 rounded-md px-3 py-2 text-sm"></asp:TextBox>
+                </div>
+            </div>
+            <div class="flex justify-end">
+                <asp:Button ID="btnSaveDelivery" runat="server" Text="Lưu Thông Tin Giao Sách" OnClick="btnSaveDelivery_Click"
+                    CssClass="inline-flex items-center px-4 py-2 rounded-md text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 cursor-pointer" />
             </div>
         </div>
 

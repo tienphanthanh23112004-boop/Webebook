@@ -1,4 +1,4 @@
-﻿<%@ Page Title="Chi Tiết Sách" Language="C#" MasterPageFile="~/WebForm/VangLai/Site.Master" AutoEventWireup="true" CodeBehind="chitietsach.aspx.cs" Inherits="Webebook.WebForm.VangLai.chitietsach" %>
+<%@ Page Title="Chi Tiết Sách" Language="C#" MasterPageFile="~/WebForm/VangLai/Site.Master" AutoEventWireup="true" CodeBehind="chitietsach.aspx.cs" Inherits="Webebook.WebForm.VangLai.chitietsach" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="HeadContent" runat="server">
      <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
@@ -20,7 +20,7 @@
      </style>
 </asp:Content>
 
-<asp:Content ID="Content2" ContentPlaceHolderID="MainContent" runat="server">
+<asp:Content ID="Content2" ContentPlaceHolderID="MainContent" runat="server"><a class="inline-block bg-white border rounded px-4 py-2 my-3 text-blue-700" target="_blank" rel="noopener" href="<%: ResolveUrl("~/Handlers/BookPreview.ashx?id=") + this.CurrentSachId %>">Xem thử nội dung</a>
     <div class="container mx-auto px-4 py-6 md:py-8">
         <asp:Label ID="lblMessage" runat="server" EnableViewState="false" Visible="false"></asp:Label>
         <div id="bookDetailContainer" runat="server">
@@ -41,6 +41,10 @@
                             <p class="mt-2"><asp:Label ID="lblTonKho" runat="server" CssClass="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-700 border border-gray-200"></asp:Label></p>
                         </div>
                         <div class="flex items-center space-x-3 w-full sm:w-auto"> <asp:LinkButton ID="btnThemGioHang" runat="server" ToolTip="Thêm vào giỏ hàng" CssClass="inline-flex items-center justify-center px-5 py-2.5 bg-blue-600 text-white font-semibold rounded-lg shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition duration-150 ease-in-out disabled:opacity-50 disabled:cursor-not-allowed" OnClientClick="showCartLoginPopup(); return false;"><i class="fas fa-cart-plus mr-1"></i> Thêm vào giỏ</asp:LinkButton> <asp:LinkButton ID="btnMuaNgay" runat="server" ToolTip="Mua ngay sản phẩm này" CssClass="inline-flex items-center justify-center px-5 py-2.5 bg-emerald-500 text-white font-semibold rounded-lg shadow-sm hover:bg-emerald-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-400 transition duration-150 ease-in-out disabled:opacity-50 disabled:cursor-not-allowed" OnClientClick="showBuyLoginPopup(); return false;"><i class="fas fa-shopping-bag mr-1"></i> Mua ngay</asp:LinkButton> </div>
+                     </div>
+                     <div class="mb-6 rounded-lg border border-sky-200 bg-sky-50 px-4 py-3 text-xs sm:text-sm text-sky-900">
+                        <i class="fas fa-truck mr-1.5 text-sky-600"></i>
+                        <strong>Mua sách giấy tặng kèm bản đọc online:</strong> Đọc trực tuyến ngay trên web (tiện lợi khi quên mang sách) và được giao sách tận nơi miễn phí.
                      </div>
                      <%-- Phần Mô tả --%>
                       <div class="mt-auto border-t border-gray-200 pt-5">

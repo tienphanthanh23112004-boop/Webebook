@@ -2,12 +2,17 @@
 <configuration>
   <appSettings>
     <add key="Checkout.PaymentMode" value="Demo" />
+    <!-- AI settings: keep the real key only in local Web.config or a secret store. -->
+    <add key="AI.Provider" value="Gemini" />
+    <add key="AI.ApiKey" value="YOUR_AI_API_KEY" />
+    <add key="AI.Model" value="gemini-3.5-flash-lite" />
+    <!-- Optional OpenAI-compatible endpoint; leave empty for provider default. -->
+    <add key="AI.Endpoint" value="" />
   </appSettings>
   <connectionStrings>
     <add name="datawebebookConnectionString" connectionString="Server=localhost,1434;Database=datawebebook;User ID=YOUR_SQL_USER;Password=YOUR_SQL_PASSWORD;TrustServerCertificate=True;" providerName="System.Data.SqlClient" />
   </connectionStrings>
   <system.web>
-    <!-- Äá»c file .aspx/.master vÃ  gá»­i HTML Ä‘Ãºng UTF-8 (trÃ¡nh lá»—i font tiáº¿ng Viá»‡t / mojibake) -->
     <globalization requestEncoding="utf-8" responseEncoding="utf-8" fileEncoding="utf-8" culture="vi-VN" uiCulture="vi-VN" />
     <compilation debug="true" targetFramework="4.7.2">
       <assemblies>
@@ -34,6 +39,7 @@
     </system.web>
   </location>
   <!-- The handler performs session and purchase checks and returns real 401/403 responses. -->
+  <location path="Handlers/BookPreview.ashx"><system.web><authorization><allow users="*" /></authorization></system.web></location>
   <location path="Handlers/ReadContent.ashx">
     <system.web>
       <authorization>
@@ -41,6 +47,7 @@
       </authorization>
     </system.web>
   </location>
+  <location path="Scripts"><system.web><authorization><allow users="*" /></authorization></system.web></location>
   <location path="Images">
     <system.web>
       <authorization>

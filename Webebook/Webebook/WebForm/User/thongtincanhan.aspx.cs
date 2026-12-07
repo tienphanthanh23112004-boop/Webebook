@@ -1,4 +1,4 @@
-﻿// Webebook/WebForm/User/thongtincanhan.aspx.cs
+// Webebook/WebForm/User/thongtincanhan.aspx.cs
 // Final Version: 16/04/2025 (Refined based on Master Page)
 using System;
 using System.Configuration;
@@ -62,8 +62,8 @@ namespace Webebook.WebForm.User
         {
             using (SqlConnection con = new SqlConnection(connectionString))
             {
-                // Lấy cả Username, Ten, Email, DienThoai, AnhNen
-                string query = "SELECT Username, Email, Ten, DienThoai, AnhNen FROM NguoiDung WHERE IDNguoiDung = @UserId";
+                // Lấy cả Username, Ten, Email, DienThoai, DiaChi, AnhNen
+                string query = "SELECT Username, Email, Ten, DienThoai, DiaChi, AnhNen FROM NguoiDung WHERE IDNguoiDung = @UserId";
                 using (SqlCommand cmd = new SqlCommand(query, con))
                 {
                     cmd.Parameters.AddWithValue("@UserId", currentUserId);
@@ -78,6 +78,7 @@ namespace Webebook.WebForm.User
                                 string dbTen = reader["Ten"] != DBNull.Value ? reader["Ten"].ToString() : "";
                                 string dbEmail = reader["Email"] != DBNull.Value ? reader["Email"].ToString() : "";
                                 string dbDienThoai = reader["DienThoai"] != DBNull.Value ? reader["DienThoai"].ToString() : "";
+                                string dbDiaChi = reader["DiaChi"] != DBNull.Value ? reader["DiaChi"].ToString() : "";
                                 object dbAnhNen = reader["AnhNen"];
 
                                 string currentAvatarUrl = GetUserAvatarUrl(dbAnhNen); // Lấy URL avatar (Base64 hoặc default)
@@ -97,6 +98,7 @@ namespace Webebook.WebForm.User
                                 hfUsername.Value = dbUsername; // Lưu Username gốc
                                 hfCurrentTen.Value = dbTen;
                                 hfCurrentDienThoai.Value = dbDienThoai;
+                                hfCurrentDiaChi.Value = dbDiaChi;
                                 hfCurrentEmail.Value = dbEmail;
                                 hfCurrentAvatarUrl.Value = currentAvatarUrl;
 
@@ -165,6 +167,7 @@ namespace Webebook.WebForm.User
         {
             string ten = txtEditTen.Text.Trim();
             string dienThoai = txtEditDienThoai.Text.Trim();
+            string diaChi = txtEditDiaChi.Text.Trim();
             string email = txtEditEmail.Text.Trim();
             string username = hfUsername.Value; // Lấy username từ hidden field
 
@@ -209,6 +212,8 @@ namespace Webebook.WebForm.User
                 cmd.Parameters.AddWithValue("@Ten", string.IsNullOrWhiteSpace(ten) ? (object)DBNull.Value : ten);
                 queryBuilder.Append(", DienThoai = @DienThoai");
                 cmd.Parameters.AddWithValue("@DienThoai", string.IsNullOrWhiteSpace(dienThoai) ? (object)DBNull.Value : dienThoai);
+                queryBuilder.Append(", DiaChi = @DiaChi");
+                cmd.Parameters.AddWithValue("@DiaChi", string.IsNullOrWhiteSpace(diaChi) ? (object)DBNull.Value : diaChi);
                 if (avatarChanged && newAvatarBytes != null)
                 {
                     queryBuilder.Append(", AnhNen = @AnhNen");
