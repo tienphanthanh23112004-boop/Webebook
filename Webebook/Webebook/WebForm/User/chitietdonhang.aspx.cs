@@ -1,4 +1,4 @@
-﻿// Generated on: 06/04/2025 (YYYY-MM-DD Format for reference)
+// Generated on: 06/04/2025 (YYYY-MM-DD Format for reference)
 using System;
 using System.Collections.Generic;
 using System.Configuration;
@@ -10,6 +10,7 @@ using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 using System.Web.UI.HtmlControls; // Keep this if needed elsewhere
+using Webebook.Services;
 
 // --- ViewModels ---
 [Serializable]
@@ -79,7 +80,9 @@ namespace Webebook.WebForm.User
                     con.Open();
 
                     // 1. Lấy thông tin đơn hàng và kiểm tra quyền sở hữu
-                    string orderQuery = @"SELECT NgayDat, SoTien, PhuongThucThanhToan, TrangThaiThanhToan
+                    string orderQuery = @"SELECT NgayDat, SoTien, PhuongThucThanhToan, TrangThaiThanhToan,
+                                                 TenNguoiNhan, SoDienThoaiNhan, DiaChiGiaoHang, GhiChuGiaoHang,
+                                                 TrangThaiGiaoHang, DonViVanChuyen, MaVanDon, NgayCapNhatGiaoHang, NgayGiaoThanhCong
                                           FROM DonHang
                                           WHERE IDDonHang = @IDDonHang AND IDNguoiDung = @UserId";
                     using (SqlCommand cmd = new SqlCommand(orderQuery, con))
@@ -102,6 +105,49 @@ namespace Webebook.WebForm.User
                                 string trangThai = reader["TrangThaiThanhToan"]?.ToString() ?? string.Empty;
                                 // Use Literal to render HTML for status badge
                                 ltrTrangThai.Text = $"<span class='{GetStatusCssClass(trangThai)}'>{GetVietnameseStatusText(trangThai)}</span>";
+
+                                string tenNguoiNhan = reader["TenNguoiNhan"] == DBNull.Value ? string.Empty : Convert.ToString(reader["TenNguoiNhan"]);
+                                string sdt = reader["SoDienThoaiNhan"] == DBNull.Value ? string.Empty : Convert.ToString(reader["SoDienThoaiNhan"]);
+                                string diaChi = reader["DiaChiGiaoHang"] == DBNull.Value ? string.Empty : Convert.ToString(reader["DiaChiGiaoHang"]);
+                                string ghiChu = reader["GhiChuGiaoHang"] == DBNull.Value ? string.Empty : Convert.ToString(reader["GhiChuGiaoHang"]);
+                                string trangThaiGiao = OrderDeliveryHelper.NormalizeStatus(reader["TrangThaiGiaoHang"] == DBNull.Value ? null : Convert.ToString(reader["TrangThaiGiaoHang"]));
+                                if (trangThai.Equals("Cancelled", StringComparison.OrdinalIgnoreCase) || trangThai.Equals("Failed", StringComparison.OrdinalIgnoreCase))
+                                {
+                                    trangThaiGiao = OrderDeliveryHelper.StatusCancelled;
+                                }
+                                string carrier = reader["DonViVanChuyen"] == DBNull.Value ? string.Empty : Convert.ToString(reader["DonViVanChuyen"]);
+                                string trackingCode = reader["MaVanDon"] == DBNull.Value ? string.Empty : Convert.ToString(reader["MaVanDon"]);
+                                string updatedAt = reader["NgayCapNhatGiaoHang"] == DBNull.Value ? "Chưa cập nhật" : Convert.ToDateTime(reader["NgayCapNhatGiaoHang"]).ToString("dd/MM/yyyy HH:mm");
+                                if (reader["NgayGiaoThanhCong"] != DBNull.Value)
+                                {
+                                    updatedAt = "Đã giao lúc " + Convert.ToDateTime(reader["NgayGiaoThanhCong"]).ToString("dd/MM/yyyy HH:mm");
+                                }
+
+                                ltrTrangThaiGiaoHang.Text = $"<span class='{OrderDeliveryHelper.GetBadgeCssClass(trangThaiGiao)}'><i class='{OrderDeliveryHelper.GetStatusIconClass(trangThaiGiao)} mr-1'></i>{HttpUtility.HtmlEncode(OrderDeliveryHelper.GetStatusText(trangThaiGiao))}</span>";
+                                ltrDeliveryStepper.Text = BuildDeliveryStepperHtml(trangThaiGiao);
+
+                                lblNguoiNhan.Text = string.IsNullOrWhiteSpace(tenNguoiNhan) ? "Chưa cập nhật" : HttpUtility.HtmlEncode(tenNguoiNhan);
+                                lblSoDienThoaiNhan.Text = string.IsNullOrWhiteSpace(sdt) ? "Chưa cập nhật" : HttpUtility.HtmlEncode(sdt);
+                                lblDiaChiGiaoHang.Text = string.IsNullOrWhiteSpace(diaChi) ? "Chưa cập nhật" : HttpUtility.HtmlEncode(diaChi);
+                                lblGhiChuGiaoHang.Text = string.IsNullOrWhiteSpace(ghiChu) ? "Không có ghi chú" : HttpUtility.HtmlEncode(ghiChu);
+                                lblDonViVanChuyen.Text = string.IsNullOrWhiteSpace(carrier) ? "Đang điều phối" : HttpUtility.HtmlEncode(carrier);
+                                lblMaVanDon.Text = string.IsNullOrWhiteSpace(trackingCode) ? "Đang cập nhật" : HttpUtility.HtmlEncode(trackingCode);
+                                lblNgayCapNhatGiaoHang.Text = HttpUtility.HtmlEncode(updatedAt);
+
+                                hlReadOnlineShortcut.Visible = trangThai.Equals("Completed", StringComparison.OrdinalIgnoreCase) || trangThai.Equals("Paid", StringComparison.OrdinalIgnoreCase);
+
+                                bool canEditDelivery = trangThaiGiao == OrderDeliveryHelper.StatusPending &&
+                                                       !trangThai.Equals("Cancelled", StringComparison.OrdinalIgnoreCase) &&
+                                                       !trangThai.Equals("Failed", StringComparison.OrdinalIgnoreCase);
+                                pnlEditDeliveryForm.Visible = canEditDelivery;
+                                if (canEditDelivery)
+                                {
+                                    txtEditNguoiNhan.Text = tenNguoiNhan;
+                                    txtEditSoDienThoai.Text = sdt;
+                                    txtEditDiaChi.Text = diaChi;
+                                    txtEditGhiChu.Text = ghiChu;
+                                    ViewState["CurrentOrderId"] = idDonHang;
+                                }
                             }
                         } // End reader using
                     } // End command using
@@ -152,6 +198,7 @@ namespace Webebook.WebForm.User
 
                     // Ensure the panels themselves are visible if the order was found
                     pnlOrderInfo.Visible = true;
+                    pnlDeliveryInfo.Visible = true;
                     pnlOrderItems.Visible = true; // Keep the panel visible, the content inside adjusts
 
                 }
@@ -176,10 +223,104 @@ namespace Webebook.WebForm.User
         private void HideDetails()
         {
             pnlOrderInfo.Visible = false;
+            pnlDeliveryInfo.Visible = false;
             pnlOrderItems.Visible = false;
-            // Optionally clear labels if needed
-            // lblIDDonHang.Text = "";
-            // ... etc.
+        }
+
+        protected void btnUpdateDeliveryInfo_Click(object sender, EventArgs e)
+        {
+            if (Session["UserID"] == null)
+            {
+                Response.Redirect("~/WebForm/VangLai/dangnhap.aspx", true);
+                return;
+            }
+            int userId = Convert.ToInt32(Session["UserID"]);
+            int idDonHang;
+            if (!int.TryParse(Request.QueryString["IDDonHang"], out idDonHang) && ViewState["CurrentOrderId"] != null)
+            {
+                idDonHang = Convert.ToInt32(ViewState["CurrentOrderId"]);
+            }
+            if (idDonHang <= 0)
+            {
+                ShowMessage("Không xác định được đơn hàng để cập nhật.", true);
+                return;
+            }
+
+            try
+            {
+                DeliveryInfo validated = OrderDeliveryHelper.ValidateAndNormalize(new DeliveryInfo
+                {
+                    RecipientName = txtEditNguoiNhan.Text,
+                    Phone = txtEditSoDienThoai.Text,
+                    Address = txtEditDiaChi.Text,
+                    Note = txtEditGhiChu.Text
+                });
+
+                using (SqlConnection con = new SqlConnection(connectionString))
+                using (SqlCommand cmd = new SqlCommand(@"UPDATE DonHang
+                    SET TenNguoiNhan = @TenNguoiNhan,
+                        SoDienThoaiNhan = @SoDienThoaiNhan,
+                        DiaChiGiaoHang = @DiaChiGiaoHang,
+                        GhiChuGiaoHang = @GhiChuGiaoHang,
+                        NgayCapNhatGiaoHang = GETDATE()
+                    WHERE IDDonHang = @IDDonHang
+                      AND IDNguoiDung = @UserId
+                      AND ISNULL(TrangThaiGiaoHang, 'Pending') = 'Pending'
+                      AND ISNULL(TrangThaiThanhToan, '') NOT IN ('Cancelled', 'Failed')", con))
+                {
+                    cmd.Parameters.AddWithValue("@TenNguoiNhan", validated.RecipientName);
+                    cmd.Parameters.AddWithValue("@SoDienThoaiNhan", validated.Phone);
+                    cmd.Parameters.AddWithValue("@DiaChiGiaoHang", validated.Address);
+                    cmd.Parameters.AddWithValue("@GhiChuGiaoHang", (object)validated.Note ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("@IDDonHang", idDonHang);
+                    cmd.Parameters.AddWithValue("@UserId", userId);
+                    con.Open();
+                    int updated = cmd.ExecuteNonQuery();
+                    if (updated > 0)
+                    {
+                        LoadOrderDetails();
+                        ShowMessage("Đã cập nhật thông tin giao sách thành công.", false);
+                    }
+                    else
+                    {
+                        LoadOrderDetails();
+                        ShowMessage("Không thể cập nhật do đơn hàng đã chuyển sang bước đóng gói/giao hoặc đã bị hủy.", true);
+                    }
+                }
+            }
+            catch (InvalidOperationException ex)
+            {
+                LoadOrderDetails();
+                ShowMessage(ex.Message, true);
+            }
+            catch (Exception ex)
+            {
+                LogError($"UpdateDeliveryInfo Error (Order: {idDonHang}, User: {userId}): {ex}");
+                LoadOrderDetails();
+                ShowMessage("Lỗi khi cập nhật thông tin giao sách.", true);
+            }
+        }
+
+        private static string BuildDeliveryStepperHtml(string normalizedStatus)
+        {
+            if (normalizedStatus == OrderDeliveryHelper.StatusCancelled)
+            {
+                return "<div class='rounded-md border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800'><i class='fas fa-ban mr-2'></i>Đơn giao sách đã bị hủy.</div>";
+            }
+            int currentStep = OrderDeliveryHelper.GetStepIndex(normalizedStatus);
+            string[] labels = { "Chờ chuẩn bị", "Đang đóng gói", "Đang giao sách", "Đã giao sách" };
+            string[] icons = { "fa-clock", "fa-box-open", "fa-shipping-fast", "fa-check-double" };
+            var sb = new System.Text.StringBuilder("<div class='grid grid-cols-2 sm:grid-cols-4 gap-3'>");
+            for (int i = 0; i < labels.Length; i++)
+            {
+                bool active = i <= currentStep;
+                string boxCss = active ? "border-indigo-300 bg-indigo-50 text-indigo-800" : "border-gray-200 bg-gray-50 text-gray-400";
+                string iconCss = active ? "text-indigo-600" : "text-gray-400";
+                sb.AppendFormat("<div class='rounded-lg border p-3 text-center {0}'><i class='fas {1} {2} text-base mb-1 block'></i><span class='text-xs font-semibold'>{3}</span></div>",
+                    boxCss, icons[i], iconCss, labels[i]);
+            }
+            sb.Append("</div>");
+            return sb.ToString();
         }
 
         // --- CÁC HÀM HỖ TRỢ ---
@@ -261,7 +402,8 @@ namespace Webebook.WebForm.User
             {
                 case "BANK": return "Chuyển khoản ngân hàng";
                 case "CARD": return "Thẻ ATM/Visa/Mastercard"; // More specific
-                case "WALLET": return "Ví điện tử (MoMo/ZaloPay/...)"; // Example specifics
+                case "EWALLET":
+                case "WALLET": return "Ví điện tử";
                 case "COD": return "Thanh toán khi nhận hàng (COD)";
                 default:
                     return string.IsNullOrWhiteSpace(paymentMethodCode) ? "Chưa xác định" : paymentMethodCode;

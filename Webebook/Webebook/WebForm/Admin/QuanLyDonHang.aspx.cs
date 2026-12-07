@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
@@ -10,6 +10,7 @@ using System.Web.UI;
 using System.Web.UI.HtmlControls;
 using System.Web.UI.WebControls;
 using System.Diagnostics; // Thêm using này để ghi log lỗi
+using Webebook.Services;
 
 namespace Webebook.WebForm.Admin
 {
@@ -22,6 +23,11 @@ namespace Webebook.WebForm.Admin
         {
             get { return ViewState["FilterStatus"] as string ?? string.Empty; }
             set { ViewState["FilterStatus"] = value; }
+        }
+        private string FilterDeliveryStatus
+        {
+            get { return ViewState["FilterDeliveryStatus"] as string ?? string.Empty; }
+            set { ViewState["FilterDeliveryStatus"] = value; }
         }
         private string FilterPaymentMethod
         {
@@ -57,6 +63,7 @@ namespace Webebook.WebForm.Admin
         private void LoadFilters()
         {
             SetSelectedValue(ddlFilterStatus, FilterStatus);
+            SetSelectedValue(ddlFilterDeliveryStatus, FilterDeliveryStatus);
             SetSelectedValue(ddlFilterPaymentMethod, FilterPaymentMethod);
             txtFilterStartDate.Text = FilterStartDate;
             txtFilterEndDate.Text = FilterEndDate;
@@ -84,6 +91,7 @@ namespace Webebook.WebForm.Admin
         private void SaveFilters()
         {
             FilterStatus = ddlFilterStatus.SelectedValue;
+            FilterDeliveryStatus = ddlFilterDeliveryStatus.SelectedValue;
             FilterPaymentMethod = ddlFilterPaymentMethod.SelectedValue;
             FilterStartDate = txtFilterStartDate.Text.Trim();
             FilterEndDate = txtFilterEndDate.Text.Trim();
@@ -111,6 +119,7 @@ namespace Webebook.WebForm.Admin
         {
             pnlMessage.Visible = false;
             ddlFilterStatus.SelectedIndex = 0;
+            ddlFilterDeliveryStatus.SelectedIndex = 0;
             ddlFilterPaymentMethod.SelectedIndex = 0;
             txtFilterStartDate.Text = string.Empty;
             txtFilterEndDate.Text = string.Empty;
@@ -131,7 +140,9 @@ namespace Webebook.WebForm.Admin
                     SELECT
                         dh.IDDonHang, dh.IDNguoiDung,
                         ISNULL(nd.Ten, nd.Username) AS TenNguoiDung,
-                        dh.NgayDat, dh.SoTien, dh.TrangThaiThanhToan, dh.PhuongThucThanhToan
+                        dh.NgayDat, dh.SoTien, dh.TrangThaiThanhToan, dh.PhuongThucThanhToan,
+                        ISNULL(dh.TrangThaiGiaoHang, 'Pending') AS TrangThaiGiaoHang,
+                        dh.TenNguoiNhan, dh.SoDienThoaiNhan, dh.DiaChiGiaoHang, dh.MaVanDon
                     FROM DonHang dh
                     LEFT JOIN NguoiDung nd ON dh.IDNguoiDung = nd.IDNguoiDung
                     WHERE 1=1 ");
@@ -142,6 +153,11 @@ namespace Webebook.WebForm.Admin
                 {
                     queryBuilder.Append(" AND dh.TrangThaiThanhToan = @TrangThaiFilter ");
                     parameters.Add(new SqlParameter("@TrangThaiFilter", SqlDbType.NVarChar, 50) { Value = FilterStatus });
+                }
+                if (!string.IsNullOrEmpty(FilterDeliveryStatus))
+                {
+                    queryBuilder.Append(" AND ISNULL(dh.TrangThaiGiaoHang, 'Pending') = @TrangThaiGiaoFilter ");
+                    parameters.Add(new SqlParameter("@TrangThaiGiaoFilter", SqlDbType.NVarChar, 50) { Value = FilterDeliveryStatus });
                 }
                 if (!string.IsNullOrEmpty(FilterPaymentMethod))
                 {
@@ -318,7 +334,19 @@ namespace Webebook.WebForm.Admin
                         Debug.WriteLine($"Warning: Invalid IDNguoiDung ({idNguoiDung}) for DonHang ID {idDonHang}. Bookshelf add will be skipped.");
                     }
 
-                    string updateQuery = "UPDATE DonHang SET TrangThaiThanhToan = @TrangThai WHERE IDDonHang = @IDDonHang AND IDNguoiDung = @OwnerId";
+                    string updateQuery = @"UPDATE DonHang
+                        SET TrangThaiThanhToan = @TrangThai,
+                            TrangThaiGiaoHang = CASE
+                                WHEN @TrangThai IN ('Cancelled', 'Failed') AND ISNULL(TrangThaiGiaoHang, 'Pending') <> 'Delivered' THEN 'Cancelled'
+                                WHEN @TrangThai = 'Completed' AND ISNULL(TrangThaiGiaoHang, 'Pending') = 'Cancelled' THEN 'Pending'
+                                ELSE ISNULL(TrangThaiGiaoHang, 'Pending')
+                            END,
+                            NgayCapNhatGiaoHang = CASE
+                                WHEN (@TrangThai IN ('Cancelled', 'Failed') AND ISNULL(TrangThaiGiaoHang, 'Pending') <> 'Delivered')
+                                  OR (@TrangThai = 'Completed' AND ISNULL(TrangThaiGiaoHang, 'Pending') = 'Cancelled') THEN GETDATE()
+                                ELSE NgayCapNhatGiaoHang
+                            END
+                        WHERE IDDonHang = @IDDonHang AND IDNguoiDung = @OwnerId";
                     int rowsAffected = 0;
                     using (SqlCommand cmdUpdate = new SqlCommand(updateQuery, con, transaction))
                     {
@@ -490,6 +518,26 @@ namespace Webebook.WebForm.Admin
         protected string GetStatusCssClass(string statusValue)
         {
             switch (statusValue?.ToLowerInvariant()) { case "pending": return "status-pending"; case "completed": return "status-completed"; case "cancelled": return "status-cancelled"; case "failed": return "status-failed"; default: return "status-default"; }
+        }
+        protected string RenderDeliveryBadge(object deliveryStatusObj, object paymentStatusObj)
+        {
+            string payStatus = paymentStatusObj == null || paymentStatusObj == DBNull.Value ? string.Empty : paymentStatusObj.ToString();
+            string status = OrderDeliveryHelper.NormalizeStatus(deliveryStatusObj == null || deliveryStatusObj == DBNull.Value ? null : deliveryStatusObj.ToString());
+            if (payStatus.Equals("Cancelled", StringComparison.OrdinalIgnoreCase) || payStatus.Equals("Failed", StringComparison.OrdinalIgnoreCase))
+            {
+                status = OrderDeliveryHelper.StatusCancelled;
+            }
+            return $"<span class='{OrderDeliveryHelper.GetBadgeCssClass(status)}'><i class='{OrderDeliveryHelper.GetStatusIconClass(status)} mr-1'></i>{System.Web.HttpUtility.HtmlEncode(OrderDeliveryHelper.GetStatusText(status))}</span>";
+        }
+        protected string RenderDeliveryRecipientSummary(object recipientObj, object phoneObj, object trackingObj)
+        {
+            string recipient = recipientObj == null || recipientObj == DBNull.Value ? string.Empty : recipientObj.ToString().Trim();
+            string phone = phoneObj == null || phoneObj == DBNull.Value ? string.Empty : phoneObj.ToString().Trim();
+            string tracking = trackingObj == null || trackingObj == DBNull.Value ? string.Empty : trackingObj.ToString().Trim();
+            if (string.IsNullOrEmpty(recipient) && string.IsNullOrEmpty(phone)) return "Chưa có thông tin nhận";
+            string text = string.IsNullOrEmpty(phone) ? recipient : $"{recipient} · {phone}";
+            if (!string.IsNullOrEmpty(tracking)) text += $" · {tracking}";
+            return System.Web.HttpUtility.HtmlEncode(text);
         }
 
         private void ShowMessage(string message, bool isError)
