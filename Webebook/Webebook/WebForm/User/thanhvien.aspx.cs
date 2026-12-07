@@ -41,12 +41,13 @@ namespace Webebook.WebForm.User // Hoặc namespace phù hợp nếu đặt ở 
         /// Tải thông tin công khai của thành viên và hiển thị.
         /// </summary>
         /// <param name="memberId">ID của thành viên cần xem.</param>
+        protected int ReadCount, ReviewCount;
         private void LoadMemberInfo(int memberId)
         {
             using (SqlConnection con = new SqlConnection(connectionString))
             {
                 // Chỉ lấy các thông tin công khai và kiểm tra trạng thái Active
-                string query = @"SELECT Username, Ten, AnhNen
+                string query = @"SELECT Username, Ten, AnhNen, (SELECT COUNT(*) FROM TuSach t WHERE t.IDNguoiDung=@MemberId AND t.ViTriDoc IS NOT NULL AND t.ViTriDoc NOT IN ('','0') AND EXISTS(SELECT 1 FROM DonHang h JOIN ChiTietDonHang d ON d.IDDonHang=h.IDDonHang WHERE h.IDNguoiDung=@MemberId AND d.IDSach=t.IDSach AND h.TrangThaiThanhToan='Completed')) ReadCount, (SELECT COUNT(*) FROM DanhGiaSach WHERE IDNguoiDung=@MemberId) ReviewCount
                                  FROM NguoiDung
                                  WHERE IDNguoiDung = @MemberId AND TrangThai = 'Active'";
                 using (SqlCommand cmd = new SqlCommand(query, con))
@@ -59,6 +60,7 @@ namespace Webebook.WebForm.User // Hoặc namespace phù hợp nếu đặt ở 
                         {
                             if (reader.Read())
                             {
+                                ReadCount=Convert.ToInt32(reader["ReadCount"]); ReviewCount=Convert.ToInt32(reader["ReviewCount"]);
                                 string dbTen = reader["Ten"] != DBNull.Value ? reader["Ten"].ToString() : null;
                                 string dbUsername = reader["Username"].ToString();
                                 object dbAnhNen = reader["AnhNen"];
