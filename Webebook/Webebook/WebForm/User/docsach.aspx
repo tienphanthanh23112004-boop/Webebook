@@ -1,6 +1,7 @@
 ﻿<%@ Page Title="Đọc sách" Language="C#" MasterPageFile="~/WebForm/User/User.Master" AutoEventWireup="true" CodeBehind="docsach.aspx.cs" Inherits="Webebook.WebForm.User.docsach" %>
 <%@ Import Namespace="System.Linq" %>
 
+<%@ Register Src="~/Controls/ReadingNotes.ascx" TagPrefix="ebook" TagName="ReadingNotes" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
     <%-- jQuery --%>
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
@@ -155,7 +156,7 @@
 
     </div> <%-- Kết thúc reader-container --%>
 
-    <%-- Panel Điều hướng --%>
+    <ebook:ReadingNotes runat="server" ID="PrivateReadingNotes" /><%-- Panel Điều hướng --%>
     <asp:Panel ID="pnlNavigation" runat="server" CssClass="reader-nav fixed bottom-2 right-2 md:bottom-4 md:right-4 flex flex-col items-center gap-2 z-40" Visible="false">
         <div id="nav-wrapper" class="p-1 rounded-full bg-gray-900/60 backdrop-blur-sm">
              <asp:HyperLink ID="hlPrevChap" runat="server" ToolTip="Chương trước" CssClass="flex items-center justify-center w-11 h-11 hover:bg-gray-700/80 text-white rounded-full transition duration-200 ease-in-out"><i class="fas fa-chevron-left text-sm"></i></asp:HyperLink>

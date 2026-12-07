@@ -90,6 +90,49 @@ function command(method, params = {}, sessionId) {
         await command('Network.clearBrowserCookies', {}, sessionId);
         await navigate('/WebForm/VangLai/dangnhap.aspx');
         await evaluate(`(() => {
+            document.querySelector('input[id$="txtLoginUsername"]').value = 'fixture_buyer';
+            document.querySelector('input[id$="txtLoginPassword"]').value = 'TestOnly_5w!2026';
+            document.querySelector('input[id$="btnLogin"]').click();
+        })()`);
+        await pause(1500);
+        await navigate('/WebForm/User/docsach.aspx?IDSach=202&SoChuong=1');
+        for (const size of [1440, 390, 320]) {
+            await command('Emulation.setDeviceMetricsOverride', { width: size, height: 740, deviceScaleFactor: 1, mobile: size < 768 }, sessionId);
+            await pause(400);
+            const readerChat = await evaluate(`(() => {
+                const nav = document.querySelector('.reader-nav');
+                const launcher = document.querySelector('.support-launcher');
+                const panel = document.querySelector('.support-window');
+                const overlaps = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+                const navBounds = nav.getBoundingClientRect();
+                const closedClear = !overlaps(launcher.getBoundingClientRect(), navBounds);
+                launcher.click();
+                const bounds = panel.getBoundingClientRect();
+                const openClear = !overlaps(bounds, navBounds);
+                const fits = bounds.left >= 0 && bounds.right <= innerWidth && bounds.top >= 0 && bounds.bottom <= innerHeight;
+                return { closedClear, openClear, fits, modalAboveChat: Number(getComputedStyle(document.querySelector('.chapter-popup')).zIndex) > Number(getComputedStyle(document.querySelector('.support-chat')).zIndex) };
+            })()`);
+            if (Object.values(readerChat).some(value => !value)) throw new Error('Reader chat overlaps controls: ' + JSON.stringify(readerChat));
+            const shot = await command('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false }, sessionId);
+            fs.writeFileSync(path.join(output, 'reader-chat-' + size + '.png'), Buffer.from(shot.data, 'base64'));
+            console.log(JSON.stringify({ readerChat, width: size }));
+            await evaluate("document.querySelector('.support-close').click()");
+        }
+        await command('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false }, sessionId);
+        for (const route of ['/WebForm/User/danhsachsach_user.aspx', '/WebForm/User/thanhvien.aspx?id=101']) {
+            await navigate(route);
+            for (const size of [1440, 390]) {
+                await command('Emulation.setDeviceMetricsOverride', { width: size, height: 1000, deviceScaleFactor: 1, mobile: size < 768 }, sessionId);
+                await pause(300);
+                if (await evaluate('document.documentElement.scrollWidth > innerWidth + 1')) throw new Error('Library feature overflows: ' + route);
+                const shot = await command('Page.captureScreenshot', {format:'png',captureBeyondViewport:true},sessionId);
+                fs.writeFileSync(path.join(output, (route.includes('thanhvien') ? 'member-' : 'catalog-') + size + '.png'),Buffer.from(shot.data,'base64'));
+            }
+        }
+        await command('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false }, sessionId);
+        await command('Network.clearBrowserCookies', {}, sessionId);
+        await navigate('/WebForm/VangLai/dangnhap.aspx');
+        await evaluate(`(() => {
             document.querySelector('input[id$="txtLoginUsername"]').value = 'fixture_stranger';
             document.querySelector('input[id$="txtLoginPassword"]').value = 'TestOnly_5w!2026';
             document.querySelector('input[id$="btnLogin"]').click();
@@ -104,6 +147,34 @@ function command(method, params = {}, sessionId) {
             if (payment.documentWidth > size + 1 || payment.label.includes('mô phỏng') || payment.color === payment.background) throw new Error('Payment visual check failed');
             const shot = await command('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true }, sessionId);
             fs.writeFileSync(path.join(output, 'payment-' + size + '.png'), Buffer.from(shot.data, 'base64'));
+            const interactions = await evaluate(`(() => {
+                const options = document.getElementById('rblPaymentMethod');
+                const methods = ['Bank', 'Card', 'EWallet'].map(value => {
+                    const input = options.querySelector('input[value="' + value + '"]');
+                    input.click();
+                    const visible = [...document.querySelectorAll('[data-payment]')].filter(p => !p.hidden);
+                    return visible.length === 1 && visible[0].dataset.payment === value;
+                });
+                const wallet = document.getElementById('demoWallet');
+                wallet.value = 'vnpay'; wallet.dispatchEvent(new Event('change'));
+                const walletChanged = document.getElementById('walletQr').src.includes('placeholder-qr-vnpay.png');
+                options.querySelector('input[value="Bank"]').click();
+                document.querySelector('.support-launcher').click();
+                document.querySelector('.support-topics button').click();
+                const reply = document.querySelector('.support-messages').lastElementChild.textContent;
+                const input = document.querySelector('.support-compose input');
+                input.value = '<img src=x onerror=alert(1)>';
+                input.dispatchEvent(new KeyboardEvent('keydown', {key:'Enter', bubbles:true, cancelable:true}));
+                const chatSafe = !document.querySelector('.support-messages img');
+                const bounds = document.querySelector('.support-window').getBoundingClientRect();
+                return { methods: methods.every(Boolean), walletChanged, chatSafe, reply,
+                    chatFits: bounds.left >= 0 && bounds.right <= innerWidth && bounds.top >= 0 && bounds.bottom <= innerHeight };
+            })()`);
+            if (!interactions.methods || !interactions.walletChanged || !interactions.chatSafe || !interactions.chatFits || !interactions.reply.includes('Thanh toán & nhận sách')) throw new Error('Payment methods or support chat interaction failed: ' + JSON.stringify(interactions));
+            console.log(JSON.stringify({ interactions }));
+            const chatShot = await command('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false }, sessionId);
+            fs.writeFileSync(path.join(output, 'support-chat-' + size + '.png'), Buffer.from(chatShot.data, 'base64'));
+            await evaluate("document.querySelector('.support-close').click()");
         }
         await command('Browser.close');
     } finally {
