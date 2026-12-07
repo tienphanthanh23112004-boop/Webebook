@@ -213,6 +213,61 @@ namespace Webebook.WebForm.Admin
         protected global::System.Web.UI.WebControls.CustomValidator cvNovelContentRequired;
 
         /// <summary>
+        /// pnlAiTools control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Panel pnlAiTools;
+
+        /// <summary>
+        /// txtAiRawText control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.TextBox txtAiRawText;
+
+        /// <summary>
+        /// txtAiTopic control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.TextBox txtAiTopic;
+
+        /// <summary>
+        /// txtAiChapterCount control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.TextBox txtAiChapterCount;
+
+        /// <summary>
+        /// txtAiInstruction control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.TextBox txtAiInstruction;
+
+        /// <summary>
+        /// btnAiSplit control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Button btnAiSplit;
+
+        /// <summary>
+        /// btnAiGenerate control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Button btnAiGenerate;
+
+        /// <summary>
+        /// pnlAiPreview control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Panel pnlAiPreview;
+
+        /// <summary>
+        /// lblAiPreviewMessage control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Label lblAiPreviewMessage;
+
+        /// <summary>
+        /// gvAiPreview control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.GridView gvAiPreview;
+
+        /// <summary>
+        /// btnAiSave control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Button btnAiSave;
+
+        /// <summary>
         /// pnlComicContent control.
         /// </summary>
         /// <remarks>
@@ -229,6 +284,12 @@ namespace Webebook.WebForm.Admin
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.CustomValidator cvAnhTruyenRequired;
+
+        protected global::System.Web.UI.WebControls.Button btnAiComicAnalyze;
+
+        protected global::System.Web.UI.WebControls.Label lblAiComicMessage;
+
+        protected global::System.Web.UI.WebControls.TextBox txtAiComicOcr;
 
         /// <summary>
         /// btnCancel control.

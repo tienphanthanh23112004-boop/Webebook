@@ -1,4 +1,4 @@
-﻿-- Webebook schema only. No accounts, passwords, orders, rows, or uploaded content are included.
+-- Webebook schema only. No accounts, passwords, orders, rows, or uploaded content are included.
 -- Run in a NEW/EMPTY datawebebook database. No DROP or data reset is performed.
 IF DB_ID(N'datawebebook') IS NULL EXEC(N'CREATE DATABASE [datawebebook]');
 GO
@@ -44,7 +44,16 @@ CREATE TABLE [dbo].[DonHang] (
     [NgayDat] [datetime] NULL CONSTRAINT [DF__DonHang__NgayDat__02FC7413] DEFAULT (getdate()),
     [SoTien] [decimal](10,2) NULL,
     [TrangThaiThanhToan] [nvarchar](50) NULL CONSTRAINT [DF__DonHang__TrangTh__03F0984C] DEFAULT ('Pending'),
-    [PhuongThucThanhToan] [nvarchar](50) NULL
+    [PhuongThucThanhToan] [nvarchar](50) NULL,
+    [TenNguoiNhan] [nvarchar](100) NULL,
+    [SoDienThoaiNhan] [nvarchar](20) NULL,
+    [DiaChiGiaoHang] [nvarchar](500) NULL,
+    [GhiChuGiaoHang] [nvarchar](500) NULL,
+    [TrangThaiGiaoHang] [nvarchar](50) NULL CONSTRAINT [DF_DonHang_TrangThaiGiaoHang] DEFAULT ('Pending'),
+    [DonViVanChuyen] [nvarchar](100) NULL,
+    [MaVanDon] [nvarchar](100) NULL,
+    [NgayCapNhatGiaoHang] [datetime] NULL,
+    [NgayGiaoThanhCong] [datetime] NULL
 );
 GO
 ALTER TABLE [dbo].[DonHang] ADD CONSTRAINT [PK__DonHang__9CA232F72AF222FC] PRIMARY KEY CLUSTERED ([IDDonHang] ASC);
@@ -67,7 +76,8 @@ CREATE TABLE [dbo].[NguoiDung] (
     [Ten] [nvarchar](100) NULL,
     [VaiTro] [int] NULL CONSTRAINT [DF__NguoiDung__VaiTr__38996AB5] DEFAULT ((1)),
     [AnhNen] [varbinary](MAX) NULL,
-    [TrangThai] [nvarchar](20) NULL CONSTRAINT [DF__NguoiDung__Trang__398D8EEE] DEFAULT ('Active')
+    [TrangThai] [nvarchar](20) NULL CONSTRAINT [DF__NguoiDung__Trang__398D8EEE] DEFAULT ('Active'),
+    [DiaChi] [nvarchar](500) NULL
 );
 GO
 ALTER TABLE [dbo].[NguoiDung] ADD CONSTRAINT [PK__NguoiDun__FCD7DB091B3F0CAA] PRIMARY KEY CLUSTERED ([IDNguoiDung] ASC);
@@ -290,3 +300,14 @@ BEGIN
 END;
 
 GO
+
+GO
+IF OBJECT_ID('dbo.GhiChuDocSach','U') IS NULL
+CREATE TABLE dbo.GhiChuDocSach (
+ IDNguoiDung int NOT NULL REFERENCES dbo.NguoiDung(IDNguoiDung),
+ IDSach int NOT NULL REFERENCES dbo.Sach(IDSach),
+ SoChuong int NOT NULL CHECK(SoChuong>0),
+ NoiDung nvarchar(max) NOT NULL CHECK(LEN(NoiDung)<=5000),
+ NgayCapNhat datetime NOT NULL DEFAULT GETDATE(),
+ CONSTRAINT PK_GhiChuDocSach PRIMARY KEY(IDNguoiDung,IDSach,SoChuong)
+);
