@@ -54,6 +54,14 @@ Database mới chưa có tài khoản. Hãy đăng ký tài khoản qua website.
 
 Kho nội dung `BookContent` và thư mục upload được tạo ở môi trường chạy. Các bìa mẫu trong `Images/Library` được lưu trong Git; bìa và nội dung người dùng tải lên cần được cung cấp riêng nếu chuyển máy.
 
+## CI/CD
+
+GitHub Actions tự động restore NuGet và build solution cấu hình `Release` trên `windows-latest` khi có Pull Request vào `develop`/`main` hoặc push trực tiếp vào hai nhánh này. Khi push vào `main`, workflow còn publish bằng `FolderProfile` và tải gói website lên artifact `webebook-publish`; output của profile nằm tại `Webebook/Webebook/bin/app.publish/`.
+
+Workflow không chạy `tests/reading-security.ps1` vì bộ kiểm thử tích hợp cần SQL Server và IIS Express, chưa được thiết lập trong runner CI. Vì vậy trạng thái build xanh chỉ xác nhận restore và build/publish thành công, không xác nhận các kiểm thử bảo mật tích hợp đã chạy.
+
+Workflow tạo `Web.config` tạm từ `Web.config.example` để build. Không lưu hoặc commit `Web.config` thật, mật khẩu hay chuỗi kết nối thật vào repository.
+
 ## Kiểm thử
 
 Sau khi cấu hình và build:

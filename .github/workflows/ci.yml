@@ -1,0 +1,50 @@
+name: CI/CD
+
+on:
+  pull_request:
+    branches:
+      - develop
+      - main
+  push:
+    branches:
+      - develop
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Set up NuGet
+        uses: nuget/setup-nuget@v2
+
+      - name: Create local Web.config from example
+        shell: pwsh
+        run: Copy-Item Webebook/Webebook/Web.config.example Webebook/Webebook/Web.config
+
+      - name: Restore NuGet packages
+        run: nuget restore Webebook/Webebook.sln
+
+      - name: Build solution
+        run: msbuild Webebook/Webebook.sln /m /p:Configuration=Release /p:Platform="Any CPU" /verbosity:minimal
+
+      # Security integration tests require SQL Server and IIS Express, so they are not run in this workflow.
+      - name: Publish website
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: msbuild Webebook/Webebook/Webebook.csproj /p:Configuration=Release /p:DeployOnBuild=true /p:PublishProfile=FolderProfile /p:VisualStudioVersion=17.0 /verbosity:minimal
+
+      - name: Upload published website
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: webebook-publish
+          path: Webebook/Webebook/bin/app.publish/
+          if-no-files-found: error
