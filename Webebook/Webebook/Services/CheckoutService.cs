@@ -24,13 +24,17 @@ namespace Webebook.Services
 
         // Demo only: no bank/card API is called and no real funds are charged.
         // The stock triggers, order, bookshelf, and cart changes all commit together.
-        public static int CompleteDemoPurchase(int userId, IList<PurchaseItem> items, decimal expectedTotal, IList<int> cartIds)
+        public static int CompleteDemoPurchase(int userId, IList<PurchaseItem> items, decimal expectedTotal, IList<int> cartIds, string paymentMethod = "Demo", string offerCode = null, DeliveryInfo delivery = null)
         {
             if (!DemoEnabled) throw new InvalidOperationException("Thanh toán tự động hiện chưa khả dụng. Vui lòng thử lại sau.");
+            if (!new[] { "Demo", "Bank", "Card", "EWallet" }.Contains(paymentMethod))
+                throw new InvalidOperationException("Phương thức thanh toán không hợp lệ.");
             if (userId <= 0 || items == null || items.Count == 0 || items.Count > 50 ||
                 items.Any(i => i.BookId <= 0 || i.Quantity != 1 || i.ExpectedPrice < 0) ||
                 items.Select(i => i.BookId).Distinct().Count() != items.Count)
-                throw new InvalidOperationException("Mỗi sách điện tử chỉ mua một quyền đọc cho tài khoản. Vui lòng kiểm tra giỏ hàng.");
+                throw new InvalidOperationException("Mỗi sách chỉ mua một bản kèm quyền đọc cá nhân trên mỗi đơn hàng. Vui lòng kiểm tra giỏ hàng.");
+
+            DeliveryInfo validatedDelivery = OrderDeliveryHelper.ValidateAndNormalize(delivery);
 
             using (var con = new SqlConnection(ReadingAccess.ConnectionString))
             {
@@ -84,7 +88,9 @@ namespace Webebook.Services
                             }
                             total += price;
                         }
-                        if (total != expectedTotal) throw new InvalidOperationException("Tổng tiền đã thay đổi. Vui lòng tải lại trang thanh toán.");
+                        decimal grossTotal = total;
+                        total -= LibraryOffers.Discount(total, offerCode);
+                        if (total != expectedTotal) throw new InvalidOperationException("Tổng tiền hoặc ưu đãi đã thay đổi. Vui lòng tải lại trang thanh toán.");
 
                         string cartParameters = null;
                         if (cartIds != null)
@@ -110,22 +116,56 @@ namespace Webebook.Services
                         }
 
                         int orderId;
-                        using (var order = new SqlCommand(@"INSERT INTO DonHang (IDNguoiDung,NgayDat,SoTien,TrangThaiThanhToan,PhuongThucThanhToan)
-                            OUTPUT INSERTED.IDDonHang VALUES (@UserId,GETDATE(),@Total,'Completed','Demo')", con, tx))
+                        using (var order = new SqlCommand(@"INSERT INTO DonHang (
+                                IDNguoiDung, NgayDat, SoTien, TrangThaiThanhToan, PhuongThucThanhToan,
+                                TenNguoiNhan, SoDienThoaiNhan, DiaChiGiaoHang, GhiChuGiaoHang, TrangThaiGiaoHang, NgayCapNhatGiaoHang
+                            )
+                            OUTPUT INSERTED.IDDonHang
+                            VALUES (
+                                @UserId, GETDATE(), @Total, 'Completed', @Method,
+                                @TenNguoiNhan, @SoDienThoaiNhan, @DiaChiGiaoHang, @GhiChuGiaoHang, @TrangThaiGiaoHang, GETDATE()
+                            )", con, tx))
                         {
+                            order.Parameters.AddWithValue("@Method", paymentMethod);
                             order.Parameters.AddWithValue("@UserId", userId);
                             order.Parameters.AddWithValue("@Total", total);
+                            order.Parameters.AddWithValue("@TenNguoiNhan", validatedDelivery.RecipientName);
+                            order.Parameters.AddWithValue("@SoDienThoaiNhan", validatedDelivery.Phone);
+                            order.Parameters.AddWithValue("@DiaChiGiaoHang", validatedDelivery.Address);
+                            order.Parameters.AddWithValue("@GhiChuGiaoHang", (object)validatedDelivery.Note ?? DBNull.Value);
+                            order.Parameters.AddWithValue("@TrangThaiGiaoHang", OrderDeliveryHelper.StatusPending);
                             orderId = Convert.ToInt32(order.ExecuteScalar());
                         }
+
+                        if (validatedDelivery.SaveAsDefault)
+                        {
+                            using (var updateUser = new SqlCommand(@"UPDATE NguoiDung
+                                SET DiaChi = @DiaChi,
+                                    DienThoai = CASE WHEN NULLIF(LTRIM(RTRIM(ISNULL(DienThoai, ''))), '') IS NULL THEN @DienThoai ELSE DienThoai END
+                                WHERE IDNguoiDung = @UserId", con, tx))
+                            {
+                                updateUser.Parameters.AddWithValue("@DiaChi", validatedDelivery.Address);
+                                updateUser.Parameters.AddWithValue("@DienThoai", validatedDelivery.Phone);
+                                updateUser.Parameters.AddWithValue("@UserId", userId);
+                                updateUser.ExecuteNonQuery();
+                            }
+                        }
+                        decimal remainingDiscount = grossTotal - total;
+                        decimal remainingGross = grossTotal;
+                        int lineIndex = 0;
                         foreach (var item in items.OrderBy(i => i.BookId))
                         {
                             // The insert trigger subtracts stock exactly once; do not also UPDATE Sach here.
+                            lineIndex++;
+                            decimal lineDiscount = lineIndex == items.Count ? remainingDiscount : (remainingGross == 0 ? 0 : Math.Min(item.ExpectedPrice, Math.Min(remainingDiscount, Math.Round(remainingDiscount*item.ExpectedPrice/remainingGross,2))));
+                            remainingDiscount -= lineDiscount;
+                            remainingGross -= item.ExpectedPrice;
                             using (var detail = new SqlCommand(@"INSERT INTO ChiTietDonHang (IDDonHang,IDSach,SoLuong,Gia)
                                 VALUES (@OrderId,@BookId,1,@Price)", con, tx))
                             {
                                 detail.Parameters.AddWithValue("@OrderId", orderId);
                                 detail.Parameters.AddWithValue("@BookId", item.BookId);
-                                detail.Parameters.AddWithValue("@Price", item.ExpectedPrice);
+                                detail.Parameters.AddWithValue("@Price", item.ExpectedPrice - lineDiscount);
                                 detail.ExecuteNonQuery();
                             }
                             using (var shelf = new SqlCommand(@"INSERT INTO TuSach (IDNguoiDung,IDSach,NgayThem,ViTriDoc)

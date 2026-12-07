@@ -1,4 +1,4 @@
-﻿// File: lichsumuahang.aspx.cs (Hoàn thiện)
+// File: lichsumuahang.aspx.cs (Hoàn thiện)
 using System;
 using System.Collections.Generic;
 using System.Configuration;
@@ -12,6 +12,7 @@ using System.Web.UI;
 using System.Web.UI.HtmlControls; // Cần cho HtmlGenericControl (span)
 using System.Web.UI.WebControls;
 using System.Diagnostics; // Cho logging
+using Webebook.Services;
 
 // --- ViewModels --- (Giữ nguyên)
 [Serializable]
@@ -30,6 +31,11 @@ public class OrderHistoryViewModel
     public DateTime NgayDat { get; set; }
     public decimal SoTien { get; set; }
     public string TrangThaiThanhToan { get; set; }
+    public string TrangThaiGiaoHang { get; set; }
+    public string TenNguoiNhan { get; set; }
+    public string DiaChiGiaoHang { get; set; }
+    public string DonViVanChuyen { get; set; }
+    public string MaVanDon { get; set; }
     public List<OrderItemViewModel> Items { get; set; }
 
     public OrderHistoryViewModel()
@@ -78,7 +84,9 @@ namespace Webebook.WebForm.User
                     con.Open();
 
                     // 1. Lấy tất cả đơn hàng của user
-                    string orderQuery = @"SELECT IDDonHang, NgayDat, SoTien, TrangThaiThanhToan FROM DonHang WHERE IDNguoiDung = @UserId ORDER BY NgayDat DESC";
+                    string orderQuery = @"SELECT IDDonHang, NgayDat, SoTien, TrangThaiThanhToan,
+                                                 TrangThaiGiaoHang, TenNguoiNhan, DiaChiGiaoHang, DonViVanChuyen, MaVanDon
+                                          FROM DonHang WHERE IDNguoiDung = @UserId ORDER BY NgayDat DESC";
                     using (SqlCommand cmdOrder = new SqlCommand(orderQuery, con))
                     {
                         cmdOrder.Parameters.AddWithValue("@UserId", this.userId);
@@ -86,12 +94,23 @@ namespace Webebook.WebForm.User
                         {
                             while (orderReader.Read())
                             {
+                                string payStatus = orderReader["TrangThaiThanhToan"]?.ToString() ?? string.Empty;
+                                string deliveryStatus = OrderDeliveryHelper.NormalizeStatus(orderReader["TrangThaiGiaoHang"] == DBNull.Value ? null : orderReader["TrangThaiGiaoHang"].ToString());
+                                if (payStatus.Equals("Cancelled", StringComparison.OrdinalIgnoreCase) || payStatus.Equals("Failed", StringComparison.OrdinalIgnoreCase))
+                                {
+                                    deliveryStatus = OrderDeliveryHelper.StatusCancelled;
+                                }
                                 orderHistory.Add(new OrderHistoryViewModel
                                 {
                                     IDDonHang = Convert.ToInt32(orderReader["IDDonHang"]),
                                     NgayDat = Convert.ToDateTime(orderReader["NgayDat"]),
                                     SoTien = Convert.ToDecimal(orderReader["SoTien"]),
-                                    TrangThaiThanhToan = orderReader["TrangThaiThanhToan"]?.ToString() ?? string.Empty
+                                    TrangThaiThanhToan = payStatus,
+                                    TrangThaiGiaoHang = deliveryStatus,
+                                    TenNguoiNhan = orderReader["TenNguoiNhan"] == DBNull.Value ? string.Empty : orderReader["TenNguoiNhan"].ToString(),
+                                    DiaChiGiaoHang = orderReader["DiaChiGiaoHang"] == DBNull.Value ? string.Empty : orderReader["DiaChiGiaoHang"].ToString(),
+                                    DonViVanChuyen = orderReader["DonViVanChuyen"] == DBNull.Value ? string.Empty : orderReader["DonViVanChuyen"].ToString(),
+                                    MaVanDon = orderReader["MaVanDon"] == DBNull.Value ? string.Empty : orderReader["MaVanDon"].ToString()
                                 });
                             }
                         } // orderReader dispose
@@ -182,6 +201,27 @@ namespace Webebook.WebForm.User
                         // Kết hợp class base và class màu
                         ltrStatus.Text = $"<span class='status-badge-base {statusColorClass}'>{statusText}</span>";
                     }
+
+                    Literal ltrDeliveryStatus = e.Item.FindControl("ltrDeliveryStatus") as Literal;
+                    if (ltrDeliveryStatus != null)
+                    {
+                        string delivText = OrderDeliveryHelper.GetStatusText(order.TrangThaiGiaoHang);
+                        string delivCss = OrderDeliveryHelper.GetBadgeCssClass(order.TrangThaiGiaoHang);
+                        string iconCss = OrderDeliveryHelper.GetStatusIconClass(order.TrangThaiGiaoHang);
+                        ltrDeliveryStatus.Text = $"<span class='{delivCss}'><i class='{iconCss} mr-1'></i>{HttpUtility.HtmlEncode(delivText)}</span>";
+                    }
+
+                    Literal ltrDeliverySummary = e.Item.FindControl("ltrDeliverySummary") as Literal;
+                    if (ltrDeliverySummary != null)
+                    {
+                        string addrPart = string.IsNullOrWhiteSpace(order.DiaChiGiaoHang)
+                            ? "<span><i class='fas fa-truck mr-1.5 text-slate-400'></i>Chưa cập nhật địa chỉ giao sách</span>"
+                            : $"<span><i class='fas fa-map-marker-alt mr-1.5 text-slate-500'></i>Giao tới: <strong>{HttpUtility.HtmlEncode(order.TenNguoiNhan)}</strong> — {HttpUtility.HtmlEncode(order.DiaChiGiaoHang)}</span>";
+                        string trackingPart = string.IsNullOrWhiteSpace(order.MaVanDon)
+                            ? "<span class='text-slate-500'>Mã vận đơn: Đang cập nhật</span>"
+                            : $"<span class='font-mono text-indigo-700'>Vận đơn: {HttpUtility.HtmlEncode(order.DonViVanChuyen)} ({HttpUtility.HtmlEncode(order.MaVanDon)})</span>";
+                        ltrDeliverySummary.Text = addrPart + trackingPart;
+                    }
                 }
             }
         }
@@ -191,6 +231,7 @@ namespace Webebook.WebForm.User
         {
             if (e.Item.ItemType == ListItemType.Item || e.Item.ItemType == ListItemType.AlternatingItem)
             {
+                HyperLink hlReadBook = (HyperLink)e.Item.FindControl("hlReadBook");
                 HyperLink hlReview = (HyperLink)e.Item.FindControl("hlReview");
                 HtmlGenericControl spnCannotReview = (HtmlGenericControl)e.Item.FindControl("spnCannotReview");
                 HyperLink hlBookImageLink = (HyperLink)e.Item.FindControl("hlBookImageLink");
@@ -210,10 +251,18 @@ namespace Webebook.WebForm.User
                     hlBookTitleLink.Text = Server.HtmlEncode(currentItem.TenSach); // Encode tên sách
                     hlBookTitleLink.ToolTip = currentItem.TenSach; // Tooltip hiển thị tên đầy đủ
 
-                    // Kiểm tra trạng thái đơn hàng để hiển thị nút Đánh giá
+                    // Kiểm tra trạng thái đơn hàng để hiển thị nút Đánh giá & Đọc online
                     bool isCompletedOrPaid = parentOrder.TrangThaiThanhToan.Equals("Completed", StringComparison.OrdinalIgnoreCase) ||
                                              parentOrder.TrangThaiThanhToan.Equals("Paid", StringComparison.OrdinalIgnoreCase);
 
+                    if (hlReadBook != null)
+                    {
+                        hlReadBook.Visible = isCompletedOrPaid;
+                        if (isCompletedOrPaid)
+                        {
+                            hlReadBook.NavigateUrl = ResolveUrl($"~/WebForm/User/docsach.aspx?IDSach={currentItem.IDSach}");
+                        }
+                    }
                     hlReview.Visible = isCompletedOrPaid;
                     spnCannotReview.Visible = !isCompletedOrPaid;
                     if (isCompletedOrPaid)

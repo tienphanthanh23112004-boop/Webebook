@@ -1,4 +1,4 @@
-﻿<%@ Page Title="Thông Tin Cá Nhân" Language="C#" MasterPageFile="~/WebForm/User/User.Master" AutoEventWireup="true" CodeBehind="thongtincanhan.aspx.cs" Inherits="Webebook.WebForm.User.thongtincanhan" %>
+<%@ Page Title="Thông Tin Cá Nhân" Language="C#" MasterPageFile="~/WebForm/User/User.Master" AutoEventWireup="true" CodeBehind="thongtincanhan.aspx.cs" Inherits="Webebook.WebForm.User.thongtincanhan" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
     <%-- Font Awesome for icons --%>
@@ -192,6 +192,10 @@
                         <label for="<%=txtEditDienThoai.ClientID %>" class="block text-sm font-medium text-gray-700 mb-1">Điện thoại</label>
                         <asp:TextBox ID="txtEditDienThoai" runat="server" type="tel" CssClass="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-indigo-500 focus:border-indigo-500 transition" placeholder="Số điện thoại (không bắt buộc)"></asp:TextBox>
                     </div>
+                     <div>
+                        <label for="<%=txtEditDiaChi.ClientID %>" class="block text-sm font-medium text-gray-700 mb-1">Địa chỉ giao sách mặc định</label>
+                        <asp:TextBox ID="txtEditDiaChi" runat="server" TextMode="MultiLine" Rows="2" MaxLength="500" CssClass="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-indigo-500 focus:border-indigo-500 transition" placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành phố"></asp:TextBox>
+                    </div>
 
                     <%-- Change Password Section (Collapsible) --%>
                     <div class="pt-4 border-t border-gray-200 mt-5">
@@ -260,6 +264,10 @@
                              <i class="fas fa-envelope fa-fw mt-1 mr-3 text-gray-500 w-4 text-center flex-shrink-0"></i>
                              <span>Email: <span id="lblModalEmail" class="ml-2 font-medium text-gray-800 break-all"></span></span>
                          </p>
+                         <p class="flex items-start">
+                             <i class="fas fa-map-marker-alt fa-fw mt-1 mr-3 text-gray-500 w-4 text-center flex-shrink-0"></i>
+                             <span>Địa chỉ giao sách: <span id="lblModalAddress" class="ml-2 font-medium text-gray-800"></span></span>
+                         </p>
                      </div>
                  </div>
                   <div class="bg-gray-50 px-4 py-3 sm:px-6 text-right rounded-b-lg -mx-6 -mb-6 mt-6">
@@ -275,6 +283,7 @@
         <asp:HiddenField ID="hfUsername" runat="server" />
         <asp:HiddenField ID="hfCurrentTen" runat="server" />
         <asp:HiddenField ID="hfCurrentDienThoai" runat="server" />
+        <asp:HiddenField ID="hfCurrentDiaChi" runat="server" />
         <asp:HiddenField ID="hfCurrentEmail" runat="server" />
         <asp:HiddenField ID="hfCurrentAvatarUrl" runat="server" />
 
@@ -296,6 +305,7 @@
 
         const txtEditTen = document.getElementById('<%= txtEditTen.ClientID %>');
         const txtEditDienThoai = document.getElementById('<%= txtEditDienThoai.ClientID %>');
+        const txtEditDiaChi = document.getElementById('<%= txtEditDiaChi.ClientID %>');
         const txtEditEmail = document.getElementById('<%= txtEditEmail.ClientID %>');
         const imgEditAvatar = document.getElementById('<%= imgEditAvatar.ClientID %>');
         const fuEditAvatar = document.getElementById('<%= fuEditAvatar.ClientID %>'); // Cache FileUpload input
@@ -305,6 +315,7 @@
 
         const hfCurrentTen = document.getElementById('<%= hfCurrentTen.ClientID %>');
         const hfCurrentDienThoai = document.getElementById('<%= hfCurrentDienThoai.ClientID %>');
+        const hfCurrentDiaChi = document.getElementById('<%= hfCurrentDiaChi.ClientID %>');
         const hfCurrentEmail = document.getElementById('<%= hfCurrentEmail.ClientID %>');
         const hfCurrentAvatarUrl = document.getElementById('<%= hfCurrentAvatarUrl.ClientID %>');
         const defaultAvatarUrl = '<%= ResolveUrl("~/Images/default-avatar.png") %>'; // Cache default URL
@@ -366,6 +377,7 @@
                 try {
                     if (txtEditTen && hfCurrentTen) txtEditTen.value = hfCurrentTen.value;
                     if (txtEditDienThoai && hfCurrentDienThoai) txtEditDienThoai.value = hfCurrentDienThoai.value;
+                    if (txtEditDiaChi && hfCurrentDiaChi) txtEditDiaChi.value = hfCurrentDiaChi.value;
                     if (txtEditEmail && hfCurrentEmail) txtEditEmail.value = hfCurrentEmail.value;
                     if (imgEditAvatar && hfCurrentAvatarUrl) imgEditAvatar.src = hfCurrentAvatarUrl.value || defaultAvatarUrl; // Use cached default URL
                 } catch (e) {
@@ -395,10 +407,13 @@
             if (contactModal && hfCurrentDienThoai && hfCurrentEmail) {
                 const phone = hfCurrentDienThoai.value.trim() || 'Chưa cập nhật';
                 const email = hfCurrentEmail.value.trim() || 'Chưa cập nhật';
+                const address = (hfCurrentDiaChi && hfCurrentDiaChi.value.trim()) || 'Chưa cập nhật';
                 const phoneSpan = contactModal.querySelector('#lblModalPhone');
                 const emailSpan = contactModal.querySelector('#lblModalEmail');
+                const addressSpan = contactModal.querySelector('#lblModalAddress');
                 if (phoneSpan) phoneSpan.textContent = phone;
                 if (emailSpan) emailSpan.textContent = email;
+                if (addressSpan) addressSpan.textContent = address;
                 showModal(contactModal, contactModalContainer, contactModalOverlay);
             }
         }

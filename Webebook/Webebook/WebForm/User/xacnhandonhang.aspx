@@ -1,4 +1,4 @@
-﻿<%@ Page Title="Xác Nhận Đơn Hàng" Language="C#" MasterPageFile="~/WebForm/User/User.Master" AutoEventWireup="true" CodeBehind="xacnhandonhang.aspx.cs" Inherits="Webebook.WebForm.User.xacnhandonhang" %>
+<%@ Page Title="Xác Nhận Đơn Hàng" Language="C#" MasterPageFile="~/WebForm/User/User.Master" AutoEventWireup="true" CodeBehind="xacnhandonhang.aspx.cs" Inherits="Webebook.WebForm.User.xacnhandonhang" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
     <%-- Font Awesome nếu muốn dùng icon --%>
@@ -56,6 +56,15 @@
 
                 <dt>Thanh Toán:</dt>
                 <dd><asp:Label ID="lblPhuongThuc" runat="server"></asp:Label></dd>
+
+                <dt>Giao Sách:</dt>
+                <dd><asp:Literal ID="ltrTrangThaiGiaoHang" runat="server"></asp:Literal></dd>
+
+                <dt>Người Nhận:</dt>
+                <dd><asp:Label ID="lblNguoiNhan" runat="server"></asp:Label></dd>
+
+                <dt>Địa Chỉ Giao:</dt>
+                <dd><asp:Label ID="lblDiaChiGiaoHang" runat="server"></asp:Label></dd>
             </div>
 
              <p class="text-gray-600 text-sm mt-6"><%: ConfirmationNextStep %></p>

@@ -1,9 +1,10 @@
-﻿using System;
+using System;
 using System.Configuration;
 using System.Data.SqlClient;
 using System.Globalization; // Cần cho CultureInfo nếu dùng lại
 using System.Web.UI;
 using System.Web.UI.WebControls; // Cần cho Label
+using Webebook.Services;
 
 namespace Webebook.WebForm.User
 {
@@ -48,7 +49,8 @@ namespace Webebook.WebForm.User
             using (SqlConnection con = new SqlConnection(connectionString))
             {
                 // Chỉ lấy các cột cần thiết
-                string query = @"SELECT NgayDat, SoTien, PhuongThucThanhToan, IDNguoiDung, TrangThaiThanhToan
+                string query = @"SELECT NgayDat, SoTien, PhuongThucThanhToan, IDNguoiDung, TrangThaiThanhToan,
+                                        TenNguoiNhan, SoDienThoaiNhan, DiaChiGiaoHang, TrangThaiGiaoHang
                                  FROM DonHang
                                  WHERE IDDonHang = @IDDonHang";
                 using (SqlCommand cmd = new SqlCommand(query, con))
@@ -81,9 +83,18 @@ namespace Webebook.WebForm.User
                                 // Hiển thị thông báo thành công
                                 bool completed = string.Equals(Convert.ToString(reader["TrangThaiThanhToan"]), "Completed", StringComparison.OrdinalIgnoreCase);
                                 bool demo = string.Equals(Convert.ToString(reader["PhuongThucThanhToan"]), "Demo", StringComparison.OrdinalIgnoreCase);
-                                ConfirmationHeading = completed ? "Sách đã sẵn sàng để đọc" : "Đơn hàng chưa hoàn tất thanh toán";
+                                string deliveryStatus = OrderDeliveryHelper.NormalizeStatus(reader["TrangThaiGiaoHang"] == DBNull.Value ? null : Convert.ToString(reader["TrangThaiGiaoHang"]));
+                                string recipient = reader["TenNguoiNhan"] == DBNull.Value ? string.Empty : Convert.ToString(reader["TenNguoiNhan"]);
+                                string phone = reader["SoDienThoaiNhan"] == DBNull.Value ? string.Empty : Convert.ToString(reader["SoDienThoaiNhan"]);
+                                string address = reader["DiaChiGiaoHang"] == DBNull.Value ? string.Empty : Convert.ToString(reader["DiaChiGiaoHang"]);
+
+                                ltrTrangThaiGiaoHang.Text = $"<span class='{OrderDeliveryHelper.GetBadgeCssClass(deliveryStatus)}'>{System.Web.HttpUtility.HtmlEncode(OrderDeliveryHelper.GetStatusText(deliveryStatus))}</span>";
+                                lblNguoiNhan.Text = string.IsNullOrWhiteSpace(recipient) ? "Chưa cập nhật" : System.Web.HttpUtility.HtmlEncode(recipient + (string.IsNullOrWhiteSpace(phone) ? "" : " (" + phone + ")"));
+                                lblDiaChiGiaoHang.Text = string.IsNullOrWhiteSpace(address) ? "Chưa cập nhật" : System.Web.HttpUtility.HtmlEncode(address);
+
+                                ConfirmationHeading = completed ? "Sách đã sẵn sàng đọc online & đang chuẩn bị giao" : "Đơn hàng chưa hoàn tất thanh toán";
                                 ConfirmationSummary = completed ? (demo ? "Thanh toán thành công." : "Đơn hàng đã được xác nhận thanh toán.") : "Chưa có quyền đọc từ đơn hàng này. Vui lòng kiểm tra lịch sử giao dịch.";
-                                ConfirmationNextStep = completed ? "Sách đã có trong tủ sách. Bạn có thể mở và đọc ngay." : "Đơn hàng cũ chưa hoàn tất cần được đối soát hoặc hủy; không tự cấp quyền đọc.";
+                                ConfirmationNextStep = completed ? "Bạn có thể đọc ngay trên web trong Tủ sách (khi quên mang sách), đồng thời sách giấy đang được chuẩn bị giao tới địa chỉ của bạn." : "Đơn hàng cũ chưa hoàn tất cần được đối soát hoặc hủy; không tự cấp quyền đọc.";
                                 if (completed)
                                 {
                                     hlBackToHome.NavigateUrl = "~/WebForm/User/tusach.aspx";
@@ -122,6 +133,7 @@ namespace Webebook.WebForm.User
                     return "Chuyển khoản ngân hàng";
                 case "CARD":
                     return "Thẻ ngân hàng";
+                case "EWALLET":
                 case "WALLET":
                     return "Ví điện tử";
                 case "COD": // Mặc dù đã xóa nhưng để lại phòng trường hợp dữ liệu cũ

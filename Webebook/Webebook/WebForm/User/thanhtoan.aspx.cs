@@ -88,9 +88,11 @@ namespace Webebook.WebForm.User
                 if (SelectedItems.Any(i => i.SoLuongTon < 1))
                     throw new InvalidOperationException("Có sách đã hết số lượng. Vui lòng quay lại giỏ hàng; chưa có giao dịch nào được thực hiện.");
                 if (SelectedItems.Any(i => i.SoLuong != 1))
-                    throw new InvalidOperationException("Mỗi sách điện tử chỉ mua một quyền đọc cho tài khoản.");
+                    throw new InvalidOperationException("Mỗi sách chỉ mua một bản kèm quyền đọc cá nhân cho tài khoản.");
                 if (!CheckoutService.DemoEnabled)
                     throw new InvalidOperationException("Thanh toán tự động hiện chưa khả dụng. Vui lòng thử lại sau.");
+                PrefillDeliveryInfo(Convert.ToInt32(Session["UserID"]));
+                pnlDeliveryInfo.Visible = true;
                 pnlPaymentMethods.Visible = true;
                 btnXacNhan.Enabled = true;
             }
@@ -110,17 +112,25 @@ namespace Webebook.WebForm.User
                 ShowMessage("Yêu cầu đã được xử lý hoặc hết hạn. Vui lòng mở tủ sách hoặc tải lại trang.", true);
                 return;
             }
-            if (rblPaymentMethod.SelectedValue != "Demo") { ShowMessage("Vui lòng chọn phương thức thanh toán.", true); return; }
+            if (!new[] { "Bank", "Card", "EWallet" }.Contains(rblPaymentMethod.SelectedValue)) { ShowMessage("Vui lòng chọn phương thức thanh toán.", true); return; }
             int orderId;
             try
             {
                 var snapshot = SelectedItems;
                 if (snapshot == null) throw new InvalidOperationException("Phiên thanh toán đã hết hạn. Vui lòng chọn lại sách.");
+                var delivery = new DeliveryInfo
+                {
+                    RecipientName = txtTenNguoiNhan.Text,
+                    Phone = txtSoDienThoaiNhan.Text,
+                    Address = txtDiaChiGiaoHang.Text,
+                    Note = txtGhiChuGiaoHang.Text,
+                    SaveAsDefault = chkSaveDefaultAddress.Checked
+                };
                 var cartIds = IsBuyNowMode ? null : snapshot.Select(i => i.IDGioHang).ToList();
                 orderId = CheckoutService.CompleteDemoPurchase(Convert.ToInt32(Session["UserID"]),
-                    snapshot.Select(i => new PurchaseItem { BookId=i.IDSach, Quantity=i.SoLuong, ExpectedPrice=i.DonGia }).ToList(), GrandTotal, cartIds);
+                    snapshot.Select(i => new PurchaseItem { BookId=i.IDSach, Quantity=i.SoLuong, ExpectedPrice=i.DonGia }).ToList(), GrandTotal, cartIds, rblPaymentMethod.SelectedValue, ViewState["OfferCode"] as string, delivery);
             }
-            catch (InvalidOperationException ex) { ShowMessage(ex.Message, true); return; }
+            catch (InvalidOperationException ex) { ShowMessage(ex.Message, true, keepConfirmEnabled: true); return; }
             catch (Exception ex)
             {
                 System.Diagnostics.Trace.TraceError("Checkout failed: {0}", ex);
@@ -136,12 +146,48 @@ namespace Webebook.WebForm.User
             Context.ApplicationInstance.CompleteRequest();
         }
 
-        private void ShowMessage(string message, bool error)
+        protected void ApplyOffer(object sender, EventArgs e)
+        {
+            try {
+                if (SelectedItems == null || SelectedItems.Count == 0) throw new InvalidOperationException("Phiên thanh toán đã hết hạn.");
+                string code = Request.Form["offerCode"] ?? "";
+                decimal gross = SelectedItems.Sum(i => i.ThanhTien);
+                decimal discount = LibraryOffers.Discount(gross, code);
+                GrandTotal = gross - discount;
+                ViewState["OfferCode"] = code.Trim();
+                ViewState["OfferDiscount"] = discount;
+                rptSelectedItems.DataSource = SelectedItems; rptSelectedItems.DataBind();
+                ShowMessage(discount > 0 ? "Đã áp dụng ưu đãi." : "Đã gỡ ưu đãi.", false);
+                btnXacNhan.Enabled = CheckoutService.DemoEnabled && SelectedItems.All(i => i.SoLuongTon > 0);
+            } catch (InvalidOperationException ex) { ShowMessage(ex.Message, true); }
+        }
+        private void PrefillDeliveryInfo(int userId)
+        {
+            using (var con = new SqlConnection(ReadingAccess.ConnectionString))
+            using (var cmd = new SqlCommand("SELECT Ten, Username, DienThoai, DiaChi FROM NguoiDung WHERE IDNguoiDung = @UserId", con))
+            {
+                cmd.Parameters.AddWithValue("@UserId", userId);
+                con.Open();
+                using (var reader = cmd.ExecuteReader())
+                {
+                    if (reader.Read())
+                    {
+                        string name = Convert.ToString(reader["Ten"]);
+                        if (string.IsNullOrWhiteSpace(name)) name = Convert.ToString(reader["Username"]);
+                        txtTenNguoiNhan.Text = name ?? string.Empty;
+                        txtSoDienThoaiNhan.Text = reader["DienThoai"] == DBNull.Value ? string.Empty : Convert.ToString(reader["DienThoai"]);
+                        txtDiaChiGiaoHang.Text = reader["DiaChi"] == DBNull.Value ? string.Empty : Convert.ToString(reader["DiaChi"]);
+                    }
+                }
+            }
+        }
+
+        private void ShowMessage(string message, bool error, bool keepConfirmEnabled = false)
         {
             lblMessage.Text = HttpUtility.HtmlEncode(message);
             lblMessage.CssClass = "block mb-6 p-4 rounded-lg border text-sm " + (error ? "bg-red-50 border-red-200 text-red-800" : "bg-green-50 border-green-200 text-green-800");
             lblMessage.Visible = true;
-            if (error) btnXacNhan.Enabled = false;
+            if (error && !keepConfirmEnabled) btnXacNhan.Enabled = false;
         }
         protected string FormatCurrency(object value)
         {

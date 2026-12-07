@@ -1,9 +1,10 @@
-﻿using System;
+using System;
 using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
 using System.Web.UI;
 using System.Web.UI.WebControls; // Needed for Panel
+using Webebook.Services;
 
 namespace Webebook.WebForm.Admin
 {
@@ -20,6 +21,7 @@ namespace Webebook.WebForm.Admin
                 {
                     master.SetPageTitle("Chi Tiết Đơn Hàng");
                 }
+                BindCarrierOptions();
                 LoadOrderDetails();
             }
         }
@@ -48,7 +50,16 @@ namespace Webebook.WebForm.Admin
                                         dh.NgayDat,
                                         dh.SoTien,
                                         dh.PhuongThucThanhToan,
-                                        dh.TrangThaiThanhToan
+                                        dh.TrangThaiThanhToan,
+                                        dh.TenNguoiNhan,
+                                        dh.SoDienThoaiNhan,
+                                        dh.DiaChiGiaoHang,
+                                        dh.GhiChuGiaoHang,
+                                        dh.TrangThaiGiaoHang,
+                                        dh.DonViVanChuyen,
+                                        dh.MaVanDon,
+                                        dh.NgayCapNhatGiaoHang,
+                                        dh.NgayGiaoThanhCong
                                     FROM DonHang dh
                                     LEFT JOIN NguoiDung nd ON dh.IDNguoiDung = nd.IDNguoiDung
                                     WHERE dh.IDDonHang = @IDDonHang";
@@ -71,6 +82,31 @@ namespace Webebook.WebForm.Admin
                                 string trangThai = reader["TrangThaiThanhToan"].ToString();
                                 lblTrangThai.Text = Server.HtmlEncode(trangThai);
                                 SetStatusLabelStyle(trangThai); // Set the CSS class based on status
+
+                                string trangThaiGiao = OrderDeliveryHelper.NormalizeStatus(reader["TrangThaiGiaoHang"] == DBNull.Value ? null : reader["TrangThaiGiaoHang"].ToString());
+                                if (trangThai.Equals("Cancelled", StringComparison.OrdinalIgnoreCase) || trangThai.Equals("Failed", StringComparison.OrdinalIgnoreCase))
+                                {
+                                    trangThaiGiao = OrderDeliveryHelper.StatusCancelled;
+                                }
+                                ltrTrangThaiGiaoHangBadge.Text = $"<span class='{OrderDeliveryHelper.GetBadgeCssClass(trangThaiGiao)}'><i class='{OrderDeliveryHelper.GetStatusIconClass(trangThaiGiao)} mr-1'></i>{Server.HtmlEncode(OrderDeliveryHelper.GetStatusText(trangThaiGiao))}</span>";
+                                if (ddlTrangThaiGiaoHang.Items.FindByValue(trangThaiGiao) != null)
+                                    ddlTrangThaiGiaoHang.SelectedValue = trangThaiGiao;
+
+                                string carrier = reader["DonViVanChuyen"] == DBNull.Value ? string.Empty : reader["DonViVanChuyen"].ToString();
+                                if (!string.IsNullOrEmpty(carrier) && ddlDonViVanChuyen.Items.FindByValue(carrier) == null)
+                                    ddlDonViVanChuyen.Items.Add(new ListItem(carrier, carrier));
+                                ddlDonViVanChuyen.SelectedValue = string.IsNullOrEmpty(carrier) ? string.Empty : carrier;
+
+                                txtMaVanDon.Text = reader["MaVanDon"] == DBNull.Value ? string.Empty : reader["MaVanDon"].ToString();
+                                txtTenNguoiNhan.Text = reader["TenNguoiNhan"] == DBNull.Value ? string.Empty : reader["TenNguoiNhan"].ToString();
+                                txtSoDienThoaiNhan.Text = reader["SoDienThoaiNhan"] == DBNull.Value ? string.Empty : reader["SoDienThoaiNhan"].ToString();
+                                txtDiaChiGiaoHang.Text = reader["DiaChiGiaoHang"] == DBNull.Value ? string.Empty : reader["DiaChiGiaoHang"].ToString();
+                                txtGhiChuGiaoHang.Text = reader["GhiChuGiaoHang"] == DBNull.Value ? string.Empty : reader["GhiChuGiaoHang"].ToString();
+
+                                string timeline = reader["NgayCapNhatGiaoHang"] == DBNull.Value ? "Chưa cập nhật" : "Cập nhật: " + Convert.ToDateTime(reader["NgayCapNhatGiaoHang"]).ToString("dd/MM/yyyy HH:mm");
+                                if (reader["NgayGiaoThanhCong"] != DBNull.Value)
+                                    timeline += " · Giao xong: " + Convert.ToDateTime(reader["NgayGiaoThanhCong"]).ToString("dd/MM/yyyy HH:mm");
+                                lblMocThoiGianGiao.Text = timeline;
                             }
                         }
                     }
@@ -124,6 +160,107 @@ namespace Webebook.WebForm.Admin
                     ShowMessage("Đã xảy ra lỗi không mong muốn. Vui lòng thử lại sau.", isError: true);
                 }
             } // SqlConnection is automatically disposed here
+        }
+
+        private void BindCarrierOptions()
+        {
+            ddlDonViVanChuyen.Items.Clear();
+            ddlDonViVanChuyen.Items.Add(new ListItem("-- Chưa chọn đơn vị --", string.Empty));
+            foreach (string carrier in OrderDeliveryHelper.AvailableCarriers)
+            {
+                ddlDonViVanChuyen.Items.Add(new ListItem(carrier, carrier));
+            }
+        }
+
+        protected void btnSaveDelivery_Click(object sender, EventArgs e)
+        {
+            int idDonHang;
+            if (!int.TryParse(Request.QueryString["IDDonHang"], out idDonHang) || idDonHang <= 0)
+            {
+                ShowMessage("Không tìm thấy ID đơn hàng hợp lệ.", isError: true);
+                return;
+            }
+
+            string newStatus = ddlTrangThaiGiaoHang.SelectedValue;
+            if (!OrderDeliveryHelper.IsValidStatus(newStatus))
+            {
+                ShowMessage("Trạng thái giao sách không hợp lệ.", isError: true);
+                return;
+            }
+
+            string carrier = (ddlDonViVanChuyen.SelectedValue ?? string.Empty).Trim();
+            string trackingCode = (txtMaVanDon.Text ?? string.Empty).Trim();
+            string recipient = (txtTenNguoiNhan.Text ?? string.Empty).Trim();
+            string phone = (txtSoDienThoaiNhan.Text ?? string.Empty).Trim();
+            string address = (txtDiaChiGiaoHang.Text ?? string.Empty).Trim();
+            string note = (txtGhiChuGiaoHang.Text ?? string.Empty).Trim();
+
+            try
+            {
+                if (newStatus == OrderDeliveryHelper.StatusPacking ||
+                    newStatus == OrderDeliveryHelper.StatusShipping ||
+                    newStatus == OrderDeliveryHelper.StatusDelivered ||
+                    !string.IsNullOrEmpty(recipient) || !string.IsNullOrEmpty(phone) || !string.IsNullOrEmpty(address))
+                {
+                    DeliveryInfo validated = OrderDeliveryHelper.ValidateAndNormalize(new DeliveryInfo
+                    {
+                        RecipientName = recipient,
+                        Phone = phone,
+                        Address = address,
+                        Note = note
+                    });
+                    recipient = validated.RecipientName;
+                    phone = validated.Phone;
+                    address = validated.Address;
+                    note = validated.Note ?? string.Empty;
+                }
+
+                using (SqlConnection con = new SqlConnection(connectionString))
+                using (SqlCommand cmd = new SqlCommand(@"UPDATE DonHang
+                    SET TrangThaiGiaoHang = @TrangThaiGiaoHang,
+                        DonViVanChuyen = @DonViVanChuyen,
+                        MaVanDon = @MaVanDon,
+                        TenNguoiNhan = @TenNguoiNhan,
+                        SoDienThoaiNhan = @SoDienThoaiNhan,
+                        DiaChiGiaoHang = @DiaChiGiaoHang,
+                        GhiChuGiaoHang = @GhiChuGiaoHang,
+                        NgayCapNhatGiaoHang = GETDATE(),
+                        NgayGiaoThanhCong = CASE
+                            WHEN @TrangThaiGiaoHang = 'Delivered' THEN ISNULL(NgayGiaoThanhCong, GETDATE())
+                            ELSE NULL
+                        END
+                    WHERE IDDonHang = @IDDonHang", con))
+                {
+                    cmd.Parameters.AddWithValue("@TrangThaiGiaoHang", newStatus);
+                    cmd.Parameters.AddWithValue("@DonViVanChuyen", string.IsNullOrEmpty(carrier) ? (object)DBNull.Value : carrier);
+                    cmd.Parameters.AddWithValue("@MaVanDon", string.IsNullOrEmpty(trackingCode) ? (object)DBNull.Value : trackingCode);
+                    cmd.Parameters.AddWithValue("@TenNguoiNhan", string.IsNullOrEmpty(recipient) ? (object)DBNull.Value : recipient);
+                    cmd.Parameters.AddWithValue("@SoDienThoaiNhan", string.IsNullOrEmpty(phone) ? (object)DBNull.Value : phone);
+                    cmd.Parameters.AddWithValue("@DiaChiGiaoHang", string.IsNullOrEmpty(address) ? (object)DBNull.Value : address);
+                    cmd.Parameters.AddWithValue("@GhiChuGiaoHang", string.IsNullOrEmpty(note) ? (object)DBNull.Value : note);
+                    cmd.Parameters.AddWithValue("@IDDonHang", idDonHang);
+                    con.Open();
+                    int rows = cmd.ExecuteNonQuery();
+                    if (rows > 0)
+                    {
+                        LoadOrderDetails();
+                        ShowMessage($"Đã cập nhật thông tin giao sách cho đơn #{idDonHang} ({OrderDeliveryHelper.GetStatusText(newStatus)}).", isError: false);
+                    }
+                    else
+                    {
+                        ShowMessage($"Không tìm thấy đơn hàng #{idDonHang}.", isError: true);
+                    }
+                }
+            }
+            catch (InvalidOperationException ex)
+            {
+                ShowMessage(ex.Message, isError: true);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Trace.TraceError($"Save delivery error (Order {idDonHang}): {ex}");
+                ShowMessage("Lỗi khi cập nhật thông tin giao sách.", isError: true);
+            }
         }
 
         /// <summary>
