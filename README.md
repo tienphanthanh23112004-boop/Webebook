@@ -6,7 +6,7 @@ Website thư viện và đọc sách trực tuyến xây dựng bằng **ASP.NET
 
 - Tra cứu sách theo tên, tác giả và thể loại; xem bìa, mô tả, giá và số lượng còn lại.
 - Đăng ký, đăng nhập, quản lý thông tin cá nhân, giỏ hàng và tủ sách.
-- Thanh toán **mô phỏng**: kiểm tra tồn kho và giá ở máy chủ, hoàn tất đơn, trừ đúng một suất và cấp quyền đọc ngay. Không thu tiền thật.
+- Thanh toán **mô phỏng**: kiểm tra tồn kho, thông tin giao sách và giá ở máy chủ; hoàn tất đơn sẽ trừ đúng một suất, **cấp quyền đọc trực tuyến ngay trên web** và **tạo đơn giao sách giấy tận nơi**. Không thu tiền thật.
 - Đọc truyện chữ/ảnh, lưu tiến độ, bình luận và đánh giá.
 - Quản trị sách, chương, nhập kho, đơn hàng, người dùng và báo cáo.
 - Kiểm tra quyền đọc trên mỗi yêu cầu; chặn file gốc; ảnh có watermark; giới hạn tải theo tài khoản.
@@ -32,12 +32,13 @@ tests/                            Kiểm thử HTTP với database độc lập
 1. Chuẩn bị Windows, Visual Studio với workload **ASP.NET and web development**, .NET Framework 4.7.2 Developer Pack, SQL Server và IIS Express.
 2. Mở `Webebook/Webebook.sln`, restore NuGet packages. Thư mục `packages`, `bin`, `obj` và `node_modules` được sinh/khôi phục ở máy cài đặt.
 3. Sao chép `Webebook/Webebook/Web.config.example` thành `Webebook/Webebook/Web.config`. Điền kết nối SQL Server của máy bạn; nếu sử dụng email, cấu hình SMTP riêng. **Không commit mật khẩu thật.** File cấu hình thật đã được `.gitignore` loại trừ.
-4. Với môi trường mới, chạy [data/schema.sql](data/schema.sql) bằng SQL Server Management Studio hoặc SQL editor. Script tạo database `datawebebook` và 11 bảng cùng các ràng buộc/trigger/view hiện tại, **không chứa dữ liệu người dùng**. Chỉ chạy trên database mới hoặc rỗng. Các file MDF/LDF, tài khoản, đơn hàng và file upload từ máy phát triển không được đưa vào repository.
-5. Với database có sẵn từ phiên bản cũ, áp dụng migration tồn kho và migration thanh toán theo thứ tự; migration thanh toán mới phải chạy sau cùng:
+4. Với môi trường mới, chạy [data/schema.sql](data/schema.sql) bằng SQL Server Management Studio hoặc SQL editor. Script tạo database `datawebebook` và 12 bảng cùng các ràng buộc/trigger/view hiện tại, **không chứa dữ liệu người dùng**. Chỉ chạy trên database mới hoặc rỗng. Các file MDF/LDF, tài khoản, đơn hàng và file upload từ máy phát triển không được đưa vào repository.
+5. Với database có sẵn từ phiên bản cũ, áp dụng migration tồn kho, migration thanh toán và migration giao sách theo thứ tự:
 
    ```powershell
    # Chạy Webebook/Migration_QuanLyTonKho.sql trên SQL Server trước nếu chưa có schema tồn kho.
    powershell -NoProfile -ExecutionPolicy Bypass -File scripts/apply-checkout-migration.ps1
+   powershell -NoProfile -ExecutionPolicy Bypass -File scripts/apply-delivery-migration.ps1
    ```
 
 6. Tạo bìa và thêm 16 truyện mẫu tự soạn nếu muốn:

@@ -11,6 +11,7 @@ using System.Text;
 using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
+using Webebook.Services;
 
 namespace Webebook.WebForm.Admin
 {
@@ -41,6 +42,12 @@ namespace Webebook.WebForm.Admin
             set { ViewState["CurrentLoaiSach"] = value; }
         }
 
+        private List<GeneratedChapter> AiChapters
+        {
+            get { return Session["AiChapters_" + CurrentSachID] as List<GeneratedChapter> ?? new List<GeneratedChapter>(); }
+            set { Session["AiChapters_" + CurrentSachID] = value; }
+        }
+
         // --- Page Lifecycle Events ---
         protected void Page_Init(object sender, EventArgs e) { /* ... */ }
         protected void Page_Load(object sender, EventArgs e)
@@ -54,6 +61,7 @@ namespace Webebook.WebForm.Admin
             }
             if (CurrentSachID > 0 && !string.IsNullOrEmpty(CurrentLoaiSach)) { SetupValidatorsBasedOnBookType(CurrentLoaiSach); }
             else if (!IsPostBack) { } else { ShowMessage("Mất thông tin sách hoặc loại sách.", true); DisableForm("Lỗi trạng thái."); }
+            if (IsPostBack && AiChapters.Count > 0) BindAiPreview();
             if (CurrentSachID > 0) { hlBackToList.NavigateUrl = $"~/WebForm/Admin/SuaNoiDungSach.aspx?id={CurrentSachID}"; hlBackToList.Enabled = true; hlBackToList.CssClass = hlBackToList.CssClass.Replace(" opacity-50 cursor-not-allowed", "").Trim(); }
             else { hlBackToList.Enabled = false; if (!hlBackToList.CssClass.Contains("opacity-50")) hlBackToList.CssClass += " opacity-50 cursor-not-allowed"; }
         }
@@ -83,10 +91,180 @@ namespace Webebook.WebForm.Admin
             txtTenChuong.Text = ""; txtNoiDungChu.Text = ""; hfComicImageOrder.Value = "";
             ScriptManager.RegisterStartupScript(this, this.GetType(), "ResetDropzoneState", "if(typeof myDropzoneInstance !== 'undefined' && myDropzoneInstance) { try { myDropzoneInstance.removeAllFiles(true); } catch(e) { console.error('Error resetting dropzone:', e); } uploadedFilesMap = {}; updateHiddenFieldOrder(); }", true);
         }
-        private void SetupContentPanels(string loaiSach) { bool n = loaiSach == LoaiSach_TruyenChu; bool c = loaiSach == LoaiSach_TruyenTranh; pnlNovelContent.Visible = n; pnlComicContent.Visible = c; }
+        private void SetupContentPanels(string loaiSach)
+        {
+            bool n = loaiSach == LoaiSach_TruyenChu;
+            bool c = loaiSach == LoaiSach_TruyenTranh;
+            pnlNovelContent.Visible = n;
+            pnlComicContent.Visible = c;
+            pnlAiTools.Visible = n;
+        }
         private void SetupValidatorsBasedOnBookType(string loaiSach) { bool n = loaiSach == LoaiSach_TruyenChu; bool c = loaiSach == LoaiSach_TruyenTranh; rfvSoChuong.Enabled = true; cvSoChuongType.Enabled = true; cvSoChuongPositive.Enabled = true; cvSoChuongExists.Enabled = true; SetControlValidation(n, revFileTieuThuyet, cvNovelContentRequired); SetControlValidation(c, cvAnhTruyenRequired); }
         private void DisableForm(string reason) { /* Giữ nguyên */ }
         private void SetControlValidation(bool enabled, params BaseValidator[] validators) { foreach (var v in validators) { if (v != null && v.Enabled != enabled) v.Enabled = enabled; } }
+
+        private void BindAiPreview()
+        {
+            List<GeneratedChapter> chapters = AiChapters;
+            gvAiPreview.DataSource = chapters;
+            gvAiPreview.DataBind();
+            pnlAiPreview.Visible = chapters.Count > 0;
+            lblAiPreviewMessage.Text = chapters.Count == 0
+                ? string.Empty
+                : $"AI đã tạo {chapters.Count} chương. Hãy xem lại trước khi lưu.";
+        }
+
+        private void PopulateNovelEditorFromAi()
+        {
+            GeneratedChapter firstChapter = AiChapters.FirstOrDefault(c => c != null && c.Selected);
+            if (firstChapter == null) return;
+
+            txtTenChuong.Text = firstChapter.TenChuong ?? string.Empty;
+            txtNoiDungChu.Text = firstChapter.NoiDung ?? string.Empty;
+            ShowMessage(AiChapters.Count == 1
+                ? "AI đã điền nội dung vào form. Bạn có thể kiểm tra rồi nhấn Thêm Chương."
+                : "AI đã điền chương đầu tiên vào form. Bạn có thể nhấn Thêm Chương để lưu chương này hoặc dùng Lưu tất cả chương xem trước.", false);
+        }
+
+        private bool TryGetAiStartChapter(out int chapterNumber)
+        {
+            if (!int.TryParse(txtSoChuong.Text.Trim(), out chapterNumber) || chapterNumber <= 0)
+            {
+                ShowMessage("Số chương bắt đầu không hợp lệ.", true);
+                return false;
+            }
+            return true;
+        }
+
+        protected void btnAiSplit_Click(object sender, EventArgs e)
+        {
+            if (CurrentSachID <= 0 || !string.Equals(CurrentLoaiSach, LoaiSach_TruyenChu, StringComparison.OrdinalIgnoreCase))
+            {
+                ShowMessage("AI chỉ hỗ trợ nội dung truyện chữ trên trang này.", true);
+                return;
+            }
+            int startChapter;
+            if (!TryGetAiStartChapter(out startChapter)) return;
+
+            try
+            {
+                AiChapters = AiContentService.SplitAndFormatWithAi(
+                    lblBookTitleContext.Text,
+                    string.Empty,
+                    txtAiRawText.Text,
+                    startChapter,
+                    txtAiInstruction.Text,
+                    AiConfig.FromSettings());
+                BindAiPreview();
+                PopulateNovelEditorFromAi();
+            }
+            catch (Exception ex)
+            {
+                AiChapters = new List<GeneratedChapter>();
+                pnlAiPreview.Visible = false;
+                ShowMessage(ex.Message, true);
+                Debug.WriteLine($"AI split failed for book {CurrentSachID}: {ex}");
+            }
+        }
+
+        protected void btnAiGenerate_Click(object sender, EventArgs e)
+        {
+            if (CurrentSachID <= 0 || !string.Equals(CurrentLoaiSach, LoaiSach_TruyenChu, StringComparison.OrdinalIgnoreCase))
+            {
+                ShowMessage("AI chỉ hỗ trợ nội dung truyện chữ trên trang này.", true);
+                return;
+            }
+            int startChapter;
+            if (!TryGetAiStartChapter(out startChapter)) return;
+            int chapterCount;
+            if (!int.TryParse(txtAiChapterCount.Text.Trim(), out chapterCount) || chapterCount < 1 || chapterCount > 10)
+            {
+                ShowMessage("Số chương AI tạo mới phải từ 1 đến 10.", true);
+                return;
+            }
+
+            try
+            {
+                AiChapters = AiContentService.GenerateChaptersWithAi(
+                    lblBookTitleContext.Text,
+                    string.Empty,
+                    string.Empty,
+                    string.Empty,
+                    txtAiTopic.Text,
+                    startChapter,
+                    chapterCount,
+                    txtAiInstruction.Text,
+                    AiConfig.FromSettings());
+                BindAiPreview();
+                PopulateNovelEditorFromAi();
+            }
+            catch (Exception ex)
+            {
+                AiChapters = new List<GeneratedChapter>();
+                pnlAiPreview.Visible = false;
+                ShowMessage(ex.Message, true);
+                Debug.WriteLine($"AI generation failed for book {CurrentSachID}: {ex}");
+            }
+        }
+
+        protected void btnAiSave_Click(object sender, EventArgs e)
+        {
+            if (CurrentSachID <= 0 || AiChapters.Count == 0)
+            {
+                ShowMessage("Chưa có chương AI hợp lệ để lưu.", true);
+                return;
+            }
+
+            try
+            {
+                BatchSaveResult result = AiContentService.SaveChaptersToBook(Server, CurrentSachID, AiChapters, false);
+                AiChapters = new List<GeneratedChapter>();
+                pnlAiPreview.Visible = false;
+                string message = $"Đã lưu {result.SavedCount} chương AI";
+                if (result.SkippedCount > 0) message += $", bỏ qua {result.SkippedCount} chương đã tồn tại";
+                message += ".";
+                Response.Redirect("SuaNoiDungSach.aspx?id=" + CurrentSachID + "&message=" + HttpUtility.UrlEncode(message), false);
+                Context.ApplicationInstance.CompleteRequest();
+            }
+            catch (Exception ex)
+            {
+                ShowMessage(ex.Message, true);
+                Debug.WriteLine($"AI save failed for book {CurrentSachID}: {ex}");
+            }
+        }
+
+        protected void btnAiComicAnalyze_Click(object sender, EventArgs e)
+        {
+            if (CurrentSachID <= 0 || !string.Equals(CurrentLoaiSach, LoaiSach_TruyenTranh, StringComparison.OrdinalIgnoreCase))
+            {
+                ShowMessage("AI phân tích ảnh chỉ hỗ trợ sách truyện tranh.", true);
+                return;
+            }
+
+            try
+            {
+                ComicAiAnalysis analysis = AiContentService.AnalyzeComicImagesWithAi(
+                    Server,
+                    hfComicImageOrder.Value,
+                    lblBookTitleContext.Text,
+                    AiConfig.FromSettings());
+
+                if (!string.IsNullOrWhiteSpace(analysis.TenChuong))
+                    txtTenChuong.Text = analysis.TenChuong;
+                txtAiComicOcr.Text = analysis.NoiDungOcr ?? string.Empty;
+                lblAiComicMessage.Text = string.IsNullOrWhiteSpace(analysis.TomTat)
+                    ? $"AI đã phân tích {analysis.ImageCount} ảnh."
+                    : $"AI đã phân tích {analysis.ImageCount} ảnh. Tóm tắt: {analysis.TomTat}";
+                ShowMessage("AI đã phân tích ảnh. Hãy kiểm tra tên chương và nội dung OCR trước khi lưu.", false);
+            }
+            catch (Exception ex)
+            {
+                txtAiComicOcr.Text = string.Empty;
+                lblAiComicMessage.Text = string.Empty;
+                ShowMessage(ex.Message, true);
+                Debug.WriteLine($"Comic AI analysis failed for book {CurrentSachID}: {ex}");
+            }
+        }
 
         // --- Event Handlers ---
         protected void btnAdd_Click(object sender, EventArgs e)

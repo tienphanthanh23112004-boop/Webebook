@@ -484,7 +484,7 @@ namespace Webebook.WebForm.Admin
                     } // Reader is closed here
 
                     // 2. Delete the database record
-                    var cmdDelete = new SqlCommand("DELETE FROM NoiDungSach WHERE IDNoiDung = @IDNoiDung", con, transaction);
+                    var cmdDelete = new SqlCommand("DELETE g FROM GhiChuDocSach g JOIN NoiDungSach n ON n.IDSach=g.IDSach AND n.SoChuong=g.SoChuong WHERE n.IDNoiDung=@IDNoiDung; DELETE FROM NoiDungSach WHERE IDNoiDung = @IDNoiDung", con, transaction);
                     cmdDelete.Parameters.AddWithValue("@IDNoiDung", idNoiDung);
                     int rowsAffected = cmdDelete.ExecuteNonQuery();
 

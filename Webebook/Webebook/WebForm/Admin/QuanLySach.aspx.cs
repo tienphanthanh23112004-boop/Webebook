@@ -303,6 +303,7 @@ namespace Webebook.WebForm.Admin
                         {
                             string[] deleteQueries = {
                                  "DELETE FROM ChiTietDonHang WHERE IDSach = @IDSach",
+                                 "DELETE FROM GhiChuDocSach WHERE IDSach = @IDSach",
                                  "DELETE FROM GioHang WHERE IDSach = @IDSach",
                                  "DELETE FROM TuongTac WHERE IDSach = @IDSach",
                                  "DELETE FROM TuSach WHERE IDSach = @IDSach",
