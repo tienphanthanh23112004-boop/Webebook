@@ -36,11 +36,24 @@ jobs:
       - name: Build solution
         run: msbuild Webebook/Webebook.sln /m /p:Configuration=Release /p:Platform="Any CPU" /verbosity:minimal
 
+      - name: Create placeholder database files for publish
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force Webebook/Webebook/App_Data | Out-Null
+          New-Item -ItemType File -Force Webebook/Webebook/App_Data/datawebebook.mdf | Out-Null
+          New-Item -ItemType File -Force Webebook/Webebook/App_Data/datawebebook_log.ldf | Out-Null
+
       # Security integration tests require SQL Server and IIS Express, so they are not run in this workflow.
       - name: Publish website
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: msbuild Webebook/Webebook/Webebook.csproj /p:Configuration=Release /p:DeployOnBuild=true /p:PublishProfile=FolderProfile  /verbosity:minimal
-
+      - name: Remove placeholder database files from published output
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        shell: pwsh
+        run: |
+          Remove-Item Webebook/Webebook/bin/app.publish/App_Data/datawebebook.mdf -Force -ErrorAction SilentlyContinue
+          Remove-Item Webebook/Webebook/bin/app.publish/App_Data/datawebebook_log.ldf -Force -ErrorAction SilentlyContinue
       - name: Upload published website
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@v4
