@@ -39,7 +39,7 @@ jobs:
       # Security integration tests require SQL Server and IIS Express, so they are not run in this workflow.
       - name: Publish website
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        run: msbuild Webebook/Webebook/Webebook.csproj /p:Configuration=Release /p:DeployOnBuild=true /p:PublishProfile=FolderProfile /p:VisualStudioVersion=17.0 /verbosity:minimal
+        run: msbuild Webebook/Webebook/Webebook.csproj /p:Configuration=Release /p:DeployOnBuild=true /p:PublishProfile=FolderProfile  /verbosity:minimal
 
       - name: Upload published website
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
