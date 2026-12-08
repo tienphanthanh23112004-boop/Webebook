@@ -199,7 +199,7 @@
 
             <footer class="bg-gray-800 text-gray-300 p-6 mt-auto">
                 <div class="container mx-auto text-center text-sm">
-                     <p class="mb-2">&copy; <%: DateTime.Now.Year %> Webebook. Phát triển bởi [Nhóm 5].</p>
+                     <p class="mb-2">&copy; <%: DateTime.Now.Year %> Webebook. Phát triển bởi [Nhóm 11].</p>
                      <p class="mt-2">
                          <asp:HyperLink ID="hlFooterAbout" runat="server" NavigateUrl="~/WebForm/User/gioithieu_user.aspx#about" CssClass="hover:text-white hover:underline px-2"> Về Chúng Tôi </asp:HyperLink> |
                          <asp:HyperLink ID="hlFooterContact" runat="server" NavigateUrl="~/WebForm/User/gioithieu_user.aspx#contact" CssClass="hover:text-white hover:underline px-2"> Liên Hệ </asp:HyperLink> |

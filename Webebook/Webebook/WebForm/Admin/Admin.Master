@@ -162,7 +162,7 @@
         <%-- Phần Footer --%>
         <footer class="bg-slate-900 text-slate-400 p-4 text-center mt-auto">
             <div class="container mx-auto text-xs">
-                 <p class="mb-1">&copy; <%: DateTime.Now.Year %> Webebook. [Phát triển bởi Nhóm 5.]</p>
+                 <p class="mb-1">&copy; <%: DateTime.Now.Year %> Webebook. [Phát triển bởi Nhóm 11.]</p>
             </div>
         </footer>
     </form>

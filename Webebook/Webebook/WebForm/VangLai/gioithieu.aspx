@@ -81,7 +81,7 @@
                 </ul>
                 <p>Webebook không chỉ là một cửa hàng sách trực tuyến, mà còn là một không gian văn hóa, nơi tri thức được sẻ chia và tình yêu sách được lan tỏa. Hãy đồng hành cùng Webebook trên hành trình khám phá thế giới kỳ diệu của những trang sách!</p>
                  <%-- Replace placeholder with actual developer name if desired --%>
-                <p><em>Được phát triển bởi <strong>[Nhóm 5]</strong> với tâm huyết mang sách đến gần hơn với mọi người.</em></p>
+                <p><em>Được phát triển bởi <strong>[Nhóm 11]</strong> với tâm huyết mang sách đến gần hơn với mọi người.</em></p>
             </div>
 
             <%-- ==================== TAB LIÊN HỆ ==================== --%>
