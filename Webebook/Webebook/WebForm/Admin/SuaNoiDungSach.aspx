@@ -78,6 +78,7 @@
                 <h2 class="text-xl font-semibold text-gray-700 mb-2 sm:mb-0">Quản Lý Nội Dung Sách</h2>
                 <div class="flex flex-wrap gap-2">
                     <asp:Button ID="btnAddNewChapter" runat="server" Text="Thêm Chương Mới" CssClass="btn-action btn-primary" OnClick="btnAddNewChapter_Click" />
+                    <a class="btn-action btn-primary" href="NhapTruyen.aspx?sachId=<%: Request.QueryString["id"] %>">Nhập truyện hàng loạt</a>
                     <asp:Button ID="btnBackToEditInfo" runat="server" Text="Sửa Thông Tin Sách" CssClass="btn-action btn-secondary" OnClick="btnBackToEditInfo_Click" />
                 </div>
             </div>

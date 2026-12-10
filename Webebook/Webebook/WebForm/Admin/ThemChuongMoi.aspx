@@ -1,4 +1,4 @@
-<%@ Page Title="Thêm Chương Mới" Language="C#" MasterPageFile="~/WebForm/Admin/Admin.Master" AutoEventWireup="true" CodeBehind="ThemChuongMoi.aspx.cs" Inherits="Webebook.WebForm.Admin.ThemChuongMoi" %>
+﻿<%@ Page Title="Thêm Chương Mới" Language="C#" MasterPageFile="~/WebForm/Admin/Admin.Master" AutoEventWireup="true" CodeBehind="ThemChuongMoi.aspx.cs" Inherits="Webebook.WebForm.Admin.ThemChuongMoi" %>
 <%@ OutputCache Duration="1" VaryByParam="none" Location="None" NoStore="true" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
@@ -319,6 +319,7 @@
     <div class="container mx-auto px-4 py-6 max-w-4xl">
         <div class="bg-white p-4 rounded-lg shadow mb-6 border border-gray-100">
              <h2 class="text-xl font-semibold text-gray-800 mb-2"><asp:Label ID="lblPageModeTitle" runat="server" Text="Thêm Chương Mới"></asp:Label></h2>
+             <a href="NhapTruyen.aspx?sachId=<%: Request.QueryString["sachId"] %>" class="inline-block px-4 py-2 my-3 bg-blue-700 text-white rounded">Nhập nhiều chương từ ZIP / TXT / DOCX / EPUB</a>
              <p class="text-sm text-gray-600">
                  <strong>Sách:</strong> <asp:Label ID="lblBookTitleContext" runat="server" Text="[Sách]" CssClass="font-medium text-gray-800"></asp:Label>
                  (ID: <asp:Label ID="lblSachIDContext" runat="server" CssClass="font-mono"></asp:Label>) -
@@ -428,21 +429,6 @@
                                     ClientValidationFunction="validateDropzoneFiles"
                                     OnServerValidate="cvAnhTruyenRequired_ServerValidate" Enabled="false"/>
 
-                 <div class="mt-5 border border-indigo-200 bg-indigo-50 rounded-lg p-4">
-                     <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                         <div>
-                             <h5 class="text-base font-semibold text-indigo-900">AI hỗ trợ truyện tranh</h5>
-                             <p class="text-sm text-indigo-800">AI đọc tối đa 6 ảnh đầu tiên để đề xuất tên chương, tóm tắt và OCR.</p>
-                         </div>
-                         <asp:Button ID="btnAiComicAnalyze" runat="server" Text="AI phân tích ảnh"
-                             CssClass="px-3 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 text-sm"
-                             OnClick="btnAiComicAnalyze_Click" CausesValidation="false" />
-                     </div>
-                     <asp:Label ID="lblAiComicMessage" runat="server" CssClass="block text-sm text-gray-700 mb-2"></asp:Label>
-                     <asp:TextBox ID="txtAiComicOcr" runat="server" TextMode="MultiLine" Rows="5"
-                         ReadOnly="true" CssClass="w-full p-2 border border-gray-300 rounded-md bg-white text-sm"
-                         placeholder="Kết quả OCR sẽ hiển thị ở đây..."></asp:TextBox>
-                 </div>
             </asp:Panel>
 
             <div class="mt-8 flex justify-end space-x-4 border-t pt-6">

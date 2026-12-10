@@ -36,6 +36,8 @@
 ~$*
 /data/library-seed-result.json
 /tests/reading-security-results.json
+/tests/bulk-import-results.json
+/Webebook/Webebook/App_Data/Imports/
 
 # Logs from local script runs
 *.tmp

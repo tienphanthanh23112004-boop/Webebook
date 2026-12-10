@@ -285,12 +285,6 @@ namespace Webebook.WebForm.Admin
         /// </remarks>
         protected global::System.Web.UI.WebControls.CustomValidator cvAnhTruyenRequired;
 
-        protected global::System.Web.UI.WebControls.Button btnAiComicAnalyze;
-
-        protected global::System.Web.UI.WebControls.Label lblAiComicMessage;
-
-        protected global::System.Web.UI.WebControls.TextBox txtAiComicOcr;
-
         /// <summary>
         /// btnCancel control.
         /// </summary>

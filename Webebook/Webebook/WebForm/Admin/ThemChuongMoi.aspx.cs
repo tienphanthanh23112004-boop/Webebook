@@ -233,39 +233,6 @@ namespace Webebook.WebForm.Admin
             }
         }
 
-        protected void btnAiComicAnalyze_Click(object sender, EventArgs e)
-        {
-            if (CurrentSachID <= 0 || !string.Equals(CurrentLoaiSach, LoaiSach_TruyenTranh, StringComparison.OrdinalIgnoreCase))
-            {
-                ShowMessage("AI phân tích ảnh chỉ hỗ trợ sách truyện tranh.", true);
-                return;
-            }
-
-            try
-            {
-                ComicAiAnalysis analysis = AiContentService.AnalyzeComicImagesWithAi(
-                    Server,
-                    hfComicImageOrder.Value,
-                    lblBookTitleContext.Text,
-                    AiConfig.FromSettings());
-
-                if (!string.IsNullOrWhiteSpace(analysis.TenChuong))
-                    txtTenChuong.Text = analysis.TenChuong;
-                txtAiComicOcr.Text = analysis.NoiDungOcr ?? string.Empty;
-                lblAiComicMessage.Text = string.IsNullOrWhiteSpace(analysis.TomTat)
-                    ? $"AI đã phân tích {analysis.ImageCount} ảnh."
-                    : $"AI đã phân tích {analysis.ImageCount} ảnh. Tóm tắt: {analysis.TomTat}";
-                ShowMessage("AI đã phân tích ảnh. Hãy kiểm tra tên chương và nội dung OCR trước khi lưu.", false);
-            }
-            catch (Exception ex)
-            {
-                txtAiComicOcr.Text = string.Empty;
-                lblAiComicMessage.Text = string.Empty;
-                ShowMessage(ex.Message, true);
-                Debug.WriteLine($"Comic AI analysis failed for book {CurrentSachID}: {ex}");
-            }
-        }
-
         // --- Event Handlers ---
         protected void btnAdd_Click(object sender, EventArgs e)
         {

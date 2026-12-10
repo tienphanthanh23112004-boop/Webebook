@@ -13,6 +13,7 @@ namespace Webebook
                 Path = "~/Scripts/jquery-3.7.1.min.js",
                 DebugPath = "~/Scripts/jquery-3.7.1.js"
             });
+            Webebook.Services.BulkImportService.Resume();
         }
     }
 }
