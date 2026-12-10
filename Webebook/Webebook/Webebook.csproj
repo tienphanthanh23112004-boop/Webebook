@@ -127,6 +127,7 @@
     <Compile Include="Handlers\BulkImport.ashx.cs"><DependentUpon>BulkImport.ashx</DependentUpon></Compile>
     <Content Include="Handlers\BulkImport.ashx" />
     <Content Include="WebForm\Admin\NhapTruyen.aspx" />
+    <Compile Include="WebForm\Admin\NhapTruyen.aspx.cs"><DependentUpon>NhapTruyen.aspx</DependentUpon></Compile>
     <Content Include="Content\Styles\bulk-import.css" />
     <Content Include="Scripts\bulk-import.js" />
     <Content Include="Controls\ReadingNotes.ascx" />

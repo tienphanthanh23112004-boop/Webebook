@@ -1,15 +1,6 @@
-<%@ Page Title="Nhập truyện hàng loạt" Language="C#" MasterPageFile="~/WebForm/Admin/Admin.Master" %>
-<%@ Import Namespace="Webebook.Security" %>
-<script runat="server">
-    protected override void OnInit(EventArgs e) {
-        int user; if (!int.TryParse(Convert.ToString(Session["UserID"]),out user) || !ReadingAccess.IsActiveAdmin(user)) throw new HttpException(403,"Bạn không có quyền quản trị.");
-        ViewStateUserKey=Session.SessionID;
-        if(Session["ImportCSRF"]==null) Session["ImportCSRF"]=Guid.NewGuid().ToString("N");
-        ReadingAccess.NoStore(Response); base.OnInit(e);
-    }
-</script>
+<%@ Page Title="Nhập truyện hàng loạt" Language="C#" MasterPageFile="~/WebForm/Admin/Admin.Master" CodeBehind="NhapTruyen.aspx.cs" Inherits="Webebook.WebForm.Admin.NhapTruyen" %>
 <asp:Content ID="Head" ContentPlaceHolderID="head" runat="server">
-    <link href="<%: ResolveUrl("~/Content/Styles/bulk-import.css") %>" rel="stylesheet" />
+    <link href='<%: ResolveUrl("~/Content/Styles/bulk-import.css") %>' rel="stylesheet" />
 </asp:Content>
 <asp:Content ID="Main" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
     <div class="bulk-import" id="bulkImport" data-api="<%: ResolveUrl("~/Handlers/BulkImport.ashx") %>" data-token="<%: Session["ImportCSRF"] %>">
@@ -36,5 +27,5 @@
         </section>
         <dialog id="chapterPreview"><div class="import-preview-heading"><h2 id="previewTitle">Xem trước chương</h2><button id="closePreview" type="button" aria-label="Đóng xem trước">×</button></div><pre id="previewText"></pre><div id="previewImages"><div class="import-preview-nav"><button id="prevPreviewPage" type="button">← Trang trước</button><span id="previewPageCount"></span><button id="nextPreviewPage" type="button">Trang sau →</button></div><img id="previewImage" alt="Trang truyện xem trước" /></div></dialog>
     </div>
-    <script src="<%: ResolveUrl("~/Scripts/bulk-import.js") %>" defer></script>
+    <script src='<%: ResolveUrl("~/Scripts/bulk-import.js") %>' defer></script>
 </asp:Content>
